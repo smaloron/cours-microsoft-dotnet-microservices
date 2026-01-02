@@ -1,0 +1,121 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-01-02T16:43:36.010287"><title>Traces Distribu&eacute;es avec OpenTelemetry et Jaeger | dotNET microservices</title><script type="application/json" id="virtual-toc-data">[{"id":"l-analogie-du-colis-postal-suivi","level":0,"title":"L\u0027analogie du colis postal suivi","anchor":"#l-analogie-du-colis-postal-suivi"},{"id":"opentelemetry-le-standard-de-l-industrie","level":0,"title":"OpenTelemetry : Le standard de l\u0027industrie","anchor":"#opentelemetry-le-standard-de-l-industrie"},{"id":"jaeger-la-visualisation-de-vos-traces","level":0,"title":"Jaeger : La visualisation de vos traces","anchor":"#jaeger-la-visualisation-de-vos-traces"},{"id":"impl-mentation-dans-nos-services","level":0,"title":"Implémentation dans nos services","anchor":"#impl-mentation-dans-nos-services"},{"id":"tester-le-tra-age-distribu","level":0,"title":"Tester le traçage distribué","anchor":"#tester-le-tra-age-distribu"},{"id":"exercice-19-ajouter-un-span-personnalis","level":0,"title":"Exercice 19 : Ajouter un Span personnalisé","anchor":"#exercice-19-ajouter-un-span-personnalis"},{"id":"conclusion-de-ce-chapitre","level":0,"title":"Conclusion de ce chapitre","anchor":"#conclusion-de-ce-chapitre"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Traces Distribu&eacute;es avec OpenTelemetry et Jaeger | dotNET microservices"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="dotNET microservices Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/006-03-telemetry.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Traces Distribu&eacute;es avec OpenTelemetry et Jaeger | dotNET microservices"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/006-03-telemetry.html#webpage",
+    "url": "writerside-documentation/006-03-telemetry.html",
+    "name": "Traces Distribu&eacute;es avec OpenTelemetry et Jaeger | dotNET microservices",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "dotNET microservices Help"
+}</script><!-- End Schema.org --></head><body data-id="006-03-telemetry" data-main-title="Traces Distribuées avec OpenTelemetry et Jaeger" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="006-00-resilience-and-observability.md|Module 6 : Résilience et Observabilité"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>dotNET microservices  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="006-03-telemetry" id="006-03-telemetry.md">Traces Distribuées avec OpenTelemetry et Jaeger</h1><p id="c5vf78_3">Nous avons maintenant des logs structur&eacute;s. Si nous y ajoutons un <code class="code" id="c5vf78_13">CorrelationId</code>, nous pouvons rechercher tous les logs li&eacute;s &agrave; une seule requ&ecirc;te. C'est d&eacute;j&agrave; tr&egrave;s puissant, mais cela ne nous dit pas tout. Par exemple :</p><ul class="list _bullet" id="c5vf78_4"><li class="list__item" id="c5vf78_14"><p id="c5vf78_18">Combien de temps a pris la requ&ecirc;te globale ?</p></li><li class="list__item" id="c5vf78_15"><p id="c5vf78_19">Combien de temps a &eacute;t&eacute; pass&eacute; dans le <code class="code" id="c5vf78_20">OrderService</code>?</p></li><li class="list__item" id="c5vf78_16"><p id="c5vf78_21">Combien de temps l'appel HTTP vers le <code class="code" id="c5vf78_22">CatalogService</code> a-t-il pris ?</p></li><li class="list__item" id="c5vf78_17"><p id="c5vf78_23">Le <code class="code" id="c5vf78_24">CatalogService</code> a-t-il lui-m&ecirc;me appel&eacute; un autre service ?</p></li></ul><p id="c5vf78_5">R&eacute;pondre &agrave; ces questions en se basant uniquement sur les timestamps des logs est fastidieux et impr&eacute;cis. Nous avons besoin d'un outil sp&eacute;cialis&eacute; : le <span class="control" id="c5vf78_25">tra&ccedil;age distribu&eacute;</span>.</p><section class="chapter"><h2 id="l-analogie-du-colis-postal-suivi" data-toc="l-analogie-du-colis-postal-suivi">L'analogie du colis postal suivi</h2><p id="c5vf78_26">Imaginez que vous envoyiez un colis &agrave; l'autre bout du monde.</p><ul class="list _bullet" id="c5vf78_27"><li class="list__item" id="c5vf78_30"><p id="c5vf78_32"><span class="control" id="c5vf78_33">Les logs :</span> Chaque centre de tri sur le chemin &eacute;crit dans son propre journal &quot;Colis #XYZ re&ccedil;u &agrave; 10h05&quot;, &quot;Colis #XYZ parti &agrave; 11h20&quot;. C'est utile, mais il faut rassembler tous les journaux pour reconstituer le trajet.</p></li><li class="list__item" id="c5vf78_31"><p id="c5vf78_34"><span class="control" id="c5vf78_35">Le tra&ccedil;age distribu&eacute; :</span> C'est le <span class="control" id="c5vf78_36">syst&egrave;me de suivi en ligne</span> que vous utilisez. Le colis a un <span class="control" id="c5vf78_37"><code class="code" id="c5vf78_40">TraceId</code></span> unique (le num&eacute;ro de suivi). Chaque &eacute;tape de son parcours est un <span class="control" id="c5vf78_38"><code class="code" id="c5vf78_41">Span</code></span> (un segment) : &quot;Prise en charge par le transporteur local&quot;, &quot;Transit par le hub international&quot;, &quot;Passage en douane&quot;, &quot;Livraison finale&quot;. Le syst&egrave;me de suivi vous pr&eacute;sente une vue unifi&eacute;e et visuelle de tout le parcours (la <span class="control" id="c5vf78_39">Trace</span>) :</p></li></ul><div class="code-block" data-lang="none">
+|-------------------------- Trace (Durée totale: 3 jours) ---------------------------|
+|-- Span A: Prise en charge (2h) --|
+    |-- Span B: Hub international (1 jour) --|
+        |-- Span C: Douane (1.5 jours) --| &lt;-- Ah ! C'est là que ça a bloqué !
+            |-- Span D: Livraison (4h) --|
+</div><p id="c5vf78_29">Cette visualisation vous permet d'identifier imm&eacute;diatement les goulots d'&eacute;tranglement.</p></section><section class="chapter"><h2 id="opentelemetry-le-standard-de-l-industrie" data-toc="opentelemetry-le-standard-de-l-industrie">OpenTelemetry : Le standard de l'industrie</h2><p id="c5vf78_42">Pendant des ann&eacute;es, plusieurs standards de t&eacute;l&eacute;m&eacute;trie (logs, traces, m&eacute;triques) ont coexist&eacute; (OpenTracing, OpenCensus). <span class="control" id="c5vf78_46">OpenTelemetry (OTel)</span> est n&eacute; de la fusion de ces projets pour devenir LE standard unifi&eacute; pour l'instrumentation de vos applications.</p><p id="c5vf78_43">OpenTelemetry est une sp&eacute;cification ET un ensemble de biblioth&egrave;ques qui permettent de :</p><ol class="list _decimal" id="c5vf78_44" type="1"><li class="list__item" id="c5vf78_47"><p id="c5vf78_50"><span class="control" id="c5vf78_51">Instrumenter</span> votre code pour g&eacute;n&eacute;rer des donn&eacute;es de t&eacute;l&eacute;m&eacute;trie (principalement des traces et des m&eacute;triques).</p></li><li class="list__item" id="c5vf78_48"><p id="c5vf78_52"><span class="control" id="c5vf78_53">Collecter</span> ces donn&eacute;es.</p></li><li class="list__item" id="c5vf78_49"><p id="c5vf78_54"><span class="control" id="c5vf78_55">Exporter</span> ces donn&eacute;es vers le &quot;backend&quot; de votre choix (Jaeger, Prometheus, Datadog, etc.).</p></li></ol><p id="c5vf78_45">L'avantage est que vous instrumentez votre code une seule fois avec OTel, et vous pouvez changer de backend de visualisation plus tard sans modifier votre application.</p></section><section class="chapter"><h2 id="jaeger-la-visualisation-de-vos-traces" data-toc="jaeger-la-visualisation-de-vos-traces">Jaeger : La visualisation de vos traces</h2><p id="c5vf78_56"><span class="control" id="c5vf78_57">Jaeger</span> est un syst&egrave;me de tra&ccedil;age distribu&eacute; open-source (cr&eacute;&eacute; par Uber et maintenant un projet de la CNCF) qui permet de stocker, rechercher et visualiser vos traces. C'est l'interface web qui vous affichera de beaux diagrammes de Gantt de vos requ&ecirc;tes.</p></section><section class="chapter"><h2 id="impl-mentation-dans-nos-services" data-toc="impl-mentation-dans-nos-services">Impl&eacute;mentation dans nos services</h2><p id="c5vf78_58">Gr&acirc;ce &agrave; la magie des biblioth&egrave;ques d'instrumentation automatique d'OpenTelemetry pour ASP.NET Core, la mise en place est &eacute;tonnamment simple. OTel va &quot;patcher&quot; automatiquement les biblioth&egrave;ques courantes (<code class="code" id="c5vf78_60">HttpClient</code>, <code class="code" id="c5vf78_61">EF Core</code>, etc.) pour qu'elles g&eacute;n&egrave;rent des spans sans que vous ayez &agrave; &eacute;crire beaucoup de code.</p><section class="procedure-steps"><h3 id="c5vf78_59" data-toc="c5vf78_59">Ajouter OpenTelemetry à nos services</h3><ol class="list _decimal" id="c5vf78_62" type="1"><li class="list__item" id="c5vf78_63"><p id="c5vf78_66"><span class="control" id="c5vf78_69">Lancez Jaeger avec Docker</span> Comme pour RabbitMQ, Docker est notre ami.</p><div class="code-block" data-lang="bash">
+docker run -d --name jaeger \
+  -e COLLECTOR_ZIPKIN_HOST_PORT=:9411 \
+  -p 6831:6831/udp \
+  -p 16686:16686 \
+  jaeger-all-in-one:latest
+</div><ul class="list _bullet" id="c5vf78_68"><li class="list__item" id="c5vf78_70"><p id="c5vf78_71"><code class="code" id="c5vf78_72">-p 16686:16686</code> mappe le port de l'interface web de Jaeger.</p></li></ul></li><li class="list__item" id="c5vf78_64"><p id="c5vf78_73"><span class="control" id="c5vf78_75">Installez les paquets NuGet OpenTelemetry</span> Vous devez faire cela dans <span class="control" id="c5vf78_76">tous vos services</span> (<code class="code" id="c5vf78_77">CatalogService</code>, <code class="code" id="c5vf78_78">OrderService</code>, etc.).</p><div class="code-block" data-lang="bash">
+# Paquet principal
+dotnet add package OpenTelemetry.Extensions.Hosting
+# Exporter pour Jaeger
+dotnet add package OpenTelemetry.Exporter.Jaeger
+# Instrumentation automatique pour ASP.NET Core et HttpClient
+dotnet add package OpenTelemetry.Instrumentation.AspNetCore
+dotnet add package OpenTelemetry.Instrumentation.Http
+</div></li><li class="list__item" id="c5vf78_65"><p id="c5vf78_79"><span class="control" id="c5vf78_83">Configurez OpenTelemetry dans <code class="code" id="c5vf78_85">Program.cs</code></span> Encore une fois, cette configuration doit &ecirc;tre ajout&eacute;e &agrave; <span class="control" id="c5vf78_84">tous vos services</span>.</p><div class="code-block" data-lang="csharp">
+// Dans Program.cs de chaque service
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// --- DEBUT CONFIGURATION OPENTELEMETRY ---
+// Définit un nom de service pour identifier les traces provenant de ce service
+var serviceName = &quot;CatalogService&quot;; // Changez ceci pour chaque service !
+var serviceVersion = &quot;1.0.0&quot;;
+
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(resource =&gt; resource
+        .AddService(serviceName: serviceName, serviceVersion: serviceVersion))
+    .WithTracing(tracing =&gt; tracing
+        .AddAspNetCoreInstrumentation() // Instrumentation auto pour ASP.NET Core (requêtes entrantes)
+        .AddHttpClientInstrumentation()   // Instrumentation auto pour HttpClient (requêtes sortantes)
+        .AddSource(serviceName)
+        .AddJaegerExporter(options =&gt;
+        {
+            options.AgentHost = &quot;localhost&quot;;
+            options.AgentPort = 6831;
+        }));
+// --- FIN CONFIGURATION OPENTELEMETRY ---
+
+// ... reste de Program.cs
+</div><p id="c5vf78_81">Cette configuration minimale suffit pour commencer. OTel va automatiquement :</p><ul class="list _bullet" id="c5vf78_82"><li class="list__item" id="c5vf78_86"><p id="c5vf78_89">Cr&eacute;er un <code class="code" id="c5vf78_90">span</code> pour chaque requ&ecirc;te HTTP entrante.</p></li><li class="list__item" id="c5vf78_87"><p id="c5vf78_91">Cr&eacute;er un <code class="code" id="c5vf78_92">span</code> pour chaque requ&ecirc;te HTTP sortante faite avec <code class="code" id="c5vf78_93">HttpClient</code>.</p></li><li class="list__item" id="c5vf78_88"><p id="c5vf78_94"><span class="control" id="c5vf78_95">Propager le contexte de trace</span> (le <code class="code" id="c5vf78_96">TraceId</code>) dans les en-t&ecirc;tes HTTP (<code class="code" id="c5vf78_97">traceparent</code>) entre les services.</p></li></ul></li></ol><ol class="list _decimal"></ol></section></section><section class="chapter"><h2 id="tester-le-tra-age-distribu" data-toc="tester-le-tra-age-distribu">Tester le tra&ccedil;age distribu&eacute;</h2><ol class="list _decimal" id="c5vf78_98" type="1"><li class="list__item" id="c5vf78_100"><p id="c5vf78_106">Assurez-vous que Jaeger, <code class="code" id="c5vf78_107">CatalogService</code> et <code class="code" id="c5vf78_108">OrderService</code> sont tous en cours d'ex&eacute;cution.</p></li><li class="list__item" id="c5vf78_101"><p id="c5vf78_109">Faites un appel <code class="code" id="c5vf78_110">POST</code> &agrave; <code class="code" id="c5vf78_111">http://localhost:5002/api/orders</code> (votre <code class="code" id="c5vf78_112">OrderService</code>).</p></li><li class="list__item" id="c5vf78_102"><p id="c5vf78_113">Ouvrez l'interface web de Jaeger : <code class="code" id="c5vf78_114">http://localhost:16686</code>.</p></li><li class="list__item" id="c5vf78_103"><p id="c5vf78_115">Dans le menu d&eacute;roulant &quot;Service&quot;, s&eacute;lectionnez <code class="code" id="c5vf78_116">OrderService</code> et cliquez sur &quot;Find Traces&quot;.</p></li><li class="list__item" id="c5vf78_104"><p id="c5vf78_117">Vous devriez voir une trace appara&icirc;tre. Cliquez dessus.</p></li><li class="list__item" id="c5vf78_105"><p id="c5vf78_118"><span class="control" id="c5vf78_120">Magie !</span> Vous verrez un diagramme de Gantt montrant :</p><ul class="list _bullet" id="c5vf78_119"><li class="list__item" id="c5vf78_121"><p id="c5vf78_124">Un <code class="code" id="c5vf78_125">span</code> parent pour la requ&ecirc;te <code class="code" id="c5vf78_126">POST /api/orders</code> dans le <code class="code" id="c5vf78_127">OrderService</code>.</p></li><li class="list__item" id="c5vf78_122"><p id="c5vf78_128">Un <code class="code" id="c5vf78_129">span</code> enfant pour la requ&ecirc;te <code class="code" id="c5vf78_130">GET /api/products/{id}</code> faite par <code class="code" id="c5vf78_131">HttpClient</code> depuis le <code class="code" id="c5vf78_132">OrderService</code>.</p></li><li class="list__item" id="c5vf78_123"><p id="c5vf78_133">Un autre <code class="code" id="c5vf78_134">span</code> (faisant partie de la m&ecirc;me trace) pour la requ&ecirc;te <code class="code" id="c5vf78_135">GET /api/products/{id}</code> re&ccedil;ue par le <code class="code" id="c5vf78_136">CatalogService</code>.</p></li></ul></li></ol><p id="c5vf78_99">Vous pouvez voir pr&eacute;cis&eacute;ment combien de temps chaque &eacute;tape a pris.</p></section><section class="chapter"><h2 id="exercice-19-ajouter-un-span-personnalis" data-toc="exercice-19-ajouter-un-span-personnalis">Exercice 19 : Ajouter un Span personnalis&eacute;</h2><p id="c5vf78_137">L'instrumentation automatique est excellente, mais parfois on veut tracer une op&eacute;ration m&eacute;tier sp&eacute;cifique qui ne correspond pas &agrave; un appel HTTP ou &agrave; une requ&ecirc;te de base de donn&eacute;es.</p><p id="c5vf78_138"><span class="control" id="c5vf78_141">Votre t&acirc;che :</span></p><ol class="list _decimal" id="c5vf78_139" type="1"><li class="list__item" id="c5vf78_142"><p id="c5vf78_145">Dans <code class="code" id="c5vf78_146">OrderService</code>, injectez un <code class="code" id="c5vf78_147">ActivitySource</code> (la classe d'OTel pour cr&eacute;er des spans) dans votre <code class="code" id="c5vf78_148">OrdersController</code>.</p></li><li class="list__item" id="c5vf78_143"><p id="c5vf78_149">&Agrave; l'int&eacute;rieur de la m&eacute;thode <code class="code" id="c5vf78_151">CreateOrder</code>, cr&eacute;ez un <code class="code" id="c5vf78_152">span</code> personnalis&eacute; qui englobe la boucle <code class="code" id="c5vf78_153">foreach</code> o&ugrave; vous v&eacute;rifiez les produits. Nommez ce span &quot;V&eacute;rification des produits&quot;.</p><ul class="list _bullet" id="c5vf78_150"><li class="list__item" id="c5vf78_154"><p id="c5vf78_155"><span class="control" id="c5vf78_157">Indice :</span></p><div class="code-block" data-lang="csharp">
+// Injecter via le constructeur
+private readonly ActivitySource _activitySource;
+public OrdersController(ActivitySource activitySource, ...) {
+    _activitySource = activitySource;
+}
+
+// Utiliser dans la méthode
+using (var activity = _activitySource.StartActivity(&quot;Nom du Span&quot;))
+{
+    // ... le code que vous voulez tracer ...
+    activity?.SetTag(&quot;nombre.articles&quot;, request.Items.Count); // Ajouter des métadonnées
+}
+</div></li></ul></li><li class="list__item" id="c5vf78_144"><p id="c5vf78_158">Refaites un appel &agrave; l'API et retrouvez la trace dans Jaeger. Vous devriez maintenant voir votre span personnalis&eacute; appara&icirc;tre comme un enfant du span principal, vous donnant une mesure pr&eacute;cise du temps pass&eacute; uniquement dans la boucle de v&eacute;rification.</p></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-19" data-toc="correction-exercice-19">Correction exercice 19</h3></div><div class="collapse__content"><ol class="list _decimal" id="c5vf78_159" type="1"><li class="list__item" id="c5vf78_160"><p id="c5vf78_162"><span class="control" id="c5vf78_164">Configuration dans <code class="code" id="c5vf78_166">Program.cs</code> de <code class="code" id="c5vf78_167">OrderService</code></span> Il faut d'abord enregistrer un <code class="code" id="c5vf78_165">ActivitySource</code> dans le conteneur de DI.</p><div class="code-block" data-lang="csharp">
+// Dans Program.cs, après la configuration d'OpenTelemetry
+var serviceName = &quot;OrderService&quot;;
+var serviceVersion = &quot;1.0.0&quot;;
+
+// ...
+// Enregistre un ActivitySource singleton pour notre service
+builder.Services.AddSingleton(new ActivitySource(serviceName));
+// ...
+</div></li><li class="list__item" id="c5vf78_161"><p id="c5vf78_168"><span class="control" id="c5vf78_171">Modification du <code class="code" id="c5vf78_172">OrdersController</code></span></p><div class="code-block" data-lang="csharp">
+// src/OrderService/Controllers/OrdersController.cs
+using System.Diagnostics; // Namespace requis pour ActivitySource
+
+public class OrdersController : ControllerBase
+{
+    private readonly ILogger&lt;OrdersController&gt; _logger;
+    private readonly CatalogServiceClient _catalogServiceClient;
+    private readonly ActivitySource _activitySource; // 1. Déclarer
+
+    // 2. Injecter
+    public OrdersController(..., ActivitySource activitySource) 
+    {
+        // ...
+        _activitySource = activitySource;
+    }
+
+    [HttpPost]
+    public async Task&lt;IActionResult&gt; CreateOrder(CreateOrderRequest request)
+    {
+        // ... log du début
+
+        // 3. Créer le span personnalisé
+        using (var activity = _activitySource.StartActivity(&quot;Vérification des produits&quot;))
+        {
+            activity?.SetTag(&quot;order.items.count&quot;, request.Items.Count);
+
+            foreach (var item in request.Items)
+            {
+                // ... logique de vérification
+            }
+        }
+
+        // ... reste de la méthode
+    }
+}
+</div><p id="c5vf78_170">En rafra&icirc;chissant Jaeger apr&egrave;s un nouvel appel, vous verrez ce nouveau span appara&icirc;tre, ce qui vous permet d'affiner votre analyse de performance.</p></li></ol></div></div></section></section><section class="chapter"><h2 id="conclusion-de-ce-chapitre" data-toc="conclusion-de-ce-chapitre">Conclusion de ce chapitre</h2><p id="c5vf78_173">Le tra&ccedil;age distribu&eacute; est un super-pouvoir pour le d&eacute;bogage et l'optimisation des performances dans les microservices. Il transforme le chaos d'un syst&egrave;me distribu&eacute; en une histoire claire et visuelle. Avec OpenTelemetry, l'instrumentation de base est devenue incroyablement simple et vous offre une visibilit&eacute; immense pour un effort minimal.</p><p id="c5vf78_174">Nous avons vu l'&eacute;tat de sant&eacute;, les journaux de bord et le suivi des pi&egrave;ces. Il nous manque un dernier &eacute;l&eacute;ment dans notre salle de contr&ocirc;le : les compteurs de performance en temps r&eacute;el. C'est le r&ocirc;le des m&eacute;triques, que nous aborderons dans le dernier chapitre de ce module.</p></section><div class="last-modified">04 septembre 2025</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="006-02-logging.html" class="navigation-links__prev">Logging Structur&eacute; avec Serilog</a><a href="006-04-prometheus.html" class="navigation-links__next">M&eacute;triques avec Prometheus</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.js"></script></body></html>

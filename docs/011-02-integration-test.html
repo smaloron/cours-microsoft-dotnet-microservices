@@ -1,0 +1,133 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-01-02T16:43:36.156249"><title>Tests d'Int&eacute;gration (WebApplicationFactory) | dotNET microservices</title><script type="application/json" id="virtual-toc-data">[{"id":"l-analogie-du-banc-d-essai-moteur","level":0,"title":"L\u0027analogie du banc d\u0027essai moteur","anchor":"#l-analogie-du-banc-d-essai-moteur"},{"id":"webapplicationfactory-votre-service-en-m-moire","level":0,"title":"WebApplicationFactory : Votre service en mémoire","anchor":"#webapplicationfactory-votre-service-en-m-moire"},{"id":"remplacer-la-base-de-donn-es","level":0,"title":"Remplacer la Base de Données","anchor":"#remplacer-la-base-de-donn-es"},{"id":"exercice-22-nouvelle-num-rotation","level":0,"title":"Exercice 22 (nouvelle numérotation)","anchor":"#exercice-22-nouvelle-num-rotation"},{"id":"conclusion-de-ce-chapitre","level":0,"title":"Conclusion de ce chapitre","anchor":"#conclusion-de-ce-chapitre"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Tests d'Int&eacute;gration (WebApplicationFactory) | dotNET microservices"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="dotNET microservices Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/011-02-integration-test.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Tests d'Int&eacute;gration (WebApplicationFactory) | dotNET microservices"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/011-02-integration-test.html#webpage",
+    "url": "writerside-documentation/011-02-integration-test.html",
+    "name": "Tests d'Int&eacute;gration (WebApplicationFactory) | dotNET microservices",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "dotNET microservices Help"
+}</script><!-- End Schema.org --></head><body data-id="011-02-integration-test" data-main-title="Tests d'Intégration (WebApplicationFactory)" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="011-00-bonus-1-tests.md|Module bonus 9 : Tests dans une Architecture Microservices"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>dotNET microservices  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="011-02-integration-test" id="011-02-integration-test.md">Tests d'Intégration (WebApplicationFactory)</h1><p id="qsv5jr_3">Nos tests unitaires nous ont donn&eacute; confiance dans nos pi&egrave;ces de logique individuelles. Mais un microservice est plus que la somme de ses parties. Il a un <code class="code" id="qsv5jr_10">Controller</code>, des services, un <code class="code" id="qsv5jr_11">DbContext</code>, des configurations... Comment tester que tout ce petit monde fonctionne harmonieusement ? Comment s'assurer que notre endpoint <code class="code" id="qsv5jr_12">POST /products</code> ajoute bien un produit dans la base de donn&eacute;es et retourne un statut <code class="code" id="qsv5jr_13">201 Created</code>?</p><p id="qsv5jr_4">C'est le r&ocirc;le des <span class="control" id="qsv5jr_14">tests d'int&eacute;gration</span>. Un test d'int&eacute;gration pour un microservice API vise &agrave; tester le service <span class="control" id="qsv5jr_15">de bout en bout</span>, de la requ&ecirc;te HTTP entrante jusqu'&agrave; l'interaction avec ses d&eacute;pendances internes (principalement la base de donn&eacute;es), mais <span class="control" id="qsv5jr_16">sans appeler d'autres microservices externes</span>.</p><section class="chapter"><h2 id="l-analogie-du-banc-d-essai-moteur" data-toc="l-analogie-du-banc-d-essai-moteur">L'analogie du banc d'essai moteur</h2><p id="qsv5jr_17">L'horloger a v&eacute;rifi&eacute; chaque engrenage. Le motoriste a fait de m&ecirc;me avec chaque piston. Maintenant, il est temps d'assembler le <span class="control" id="qsv5jr_21">moteur complet</span>.</p><ul class="list _bullet" id="qsv5jr_18"><li class="list__item" id="qsv5jr_22"><p id="qsv5jr_25">On le pose sur un <span class="control" id="qsv5jr_26">banc d'essai</span>.</p></li><li class="list__item" id="qsv5jr_23"><p id="qsv5jr_27">On lui branche une arriv&eacute;e d'essence et une ligne d'&eacute;chappement (<span class="control" id="qsv5jr_28">ses d&eacute;pendances directes</span>).</p></li><li class="list__item" id="qsv5jr_24"><p id="qsv5jr_29">On le d&eacute;marre et on simule une acc&eacute;l&eacute;ration. On mesure sa puissance, sa consommation, ses &eacute;missions.</p></li></ul><p id="qsv5jr_19">On ne met pas le moteur dans une voiture pour le tester sur la route. On le teste sur un environnement contr&ocirc;l&eacute; qui simule les conditions r&eacute;elles de ses d&eacute;pendances les plus proches.</p><p id="qsv5jr_20">Pour nos tests d'int&eacute;gration d'API, le <span class="control" id="qsv5jr_30">banc d'essai</span> est une biblioth&egrave;que magique fournie par Microsoft : <code class="code" id="qsv5jr_31">WebApplicationFactory</code>.</p></section><section class="chapter"><h2 id="webapplicationfactory-votre-service-en-m-moire" data-toc="webapplicationfactory-votre-service-en-m-moire"><code class="code" id="qsv5jr_36">WebApplicationFactory</code>: Votre service en m&eacute;moire</h2><p id="qsv5jr_33"><code class="code" id="qsv5jr_37">WebApplicationFactory&lt;TEntryPoint&gt;</code> est un outil incroyable qui nous permet de d&eacute;marrer une version compl&egrave;te de notre application web ASP.NET Core <span class="control" id="qsv5jr_38">en m&eacute;moire</span> pour les besoins d'un test.</p><ul class="list _bullet" id="qsv5jr_34"><li class="list__item" id="qsv5jr_39"><p id="qsv5jr_43">Il configure un serveur de test en m&eacute;moire (Kestrel).</p></li><li class="list__item" id="qsv5jr_40"><p id="qsv5jr_44">Il charge toute la configuration de notre service (<code class="code" id="qsv5jr_45">Program.cs</code>, <code class="code" id="qsv5jr_46">appsettings.json</code>).</p></li><li class="list__item" id="qsv5jr_41"><p id="qsv5jr_47">Il construit le conteneur d'injection de d&eacute;pendances.</p></li><li class="list__item" id="qsv5jr_42"><p id="qsv5jr_48">Il nous donne un <code class="code" id="qsv5jr_49">HttpClient</code> pr&eacute;configur&eacute; pour envoyer des requ&ecirc;tes &agrave; cette instance en m&eacute;moire de notre service.</p></li></ul><p id="qsv5jr_35">L'&eacute;norme avantage est que nous pouvons <span class="control" id="qsv5jr_50">personnaliser le conteneur d'injection de d&eacute;pendances</span> pour remplacer certaines d&eacute;pendances r&eacute;elles par des fausses. La cible num&eacute;ro un ? La base de donn&eacute;es.</p></section><section class="chapter"><h2 id="remplacer-la-base-de-donn-es" data-toc="remplacer-la-base-de-donn-es">Remplacer la Base de Donn&eacute;es</h2><p id="qsv5jr_51">Pour que nos tests d'int&eacute;gration soient fiables et rapides, ils doivent &ecirc;tre <span class="control" id="qsv5jr_55">isol&eacute;s</span> les uns des autres. On ne veut pas qu'un test qui ajoute un produit affecte un autre test qui compte le nombre de produits.</p><p id="qsv5jr_52">La meilleure fa&ccedil;on de le faire est de remplacer notre base de donn&eacute;es r&eacute;elle (SQLite sur fichier, SQL Server...) par une <span class="control" id="qsv5jr_56">base de donn&eacute;es en m&eacute;moire</span> pour chaque test ou chaque classe de test. Pour EF Core, <code class="code" id="qsv5jr_57">Microsoft.EntityFrameworkCore.InMemory</code> est parfait pour cela.</p><section class="procedure-steps"><h3 id="qsv5jr_53" data-toc="qsv5jr_53">Écriture d'un test d'intégration pour le CatalogService</h3><ol class="list _decimal" id="qsv5jr_58" type="1"><li class="list__item" id="qsv5jr_59"><p id="qsv5jr_62"><span class="control" id="qsv5jr_64">Installez les paquets NuGet n&eacute;cessaires</span> Dans votre projet de test <code class="code" id="qsv5jr_65">CatalogService.Tests</code>:</p><div class="code-block" data-lang="bash">
+dotnet add package Microsoft.AspNetCore.Mvc.Testing
+dotnet add package Microsoft.EntityFrameworkCore.InMemory
+</div></li><li class="list__item" id="qsv5jr_60"><p id="qsv5jr_66"><span class="control" id="qsv5jr_68">Cr&eacute;ez une <code class="code" id="qsv5jr_70">CustomWebApplicationFactory</code></span> C'est ici que nous allons surcharger la configuration pour remplacer la base de donn&eacute;es. Cr&eacute;ez un nouveau fichier <code class="code" id="qsv5jr_69">CustomWebApplicationFactory.cs</code>.</p><div class="code-block" data-lang="csharp">
+using CatalogService.Data;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace CatalogService.Tests;
+
+// TEntryPoint est généralement la classe Program de votre projet API
+public class CustomWebApplicationFactory : WebApplicationFactory&lt;Program&gt; 
+{
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.ConfigureServices(services =&gt;
+        {
+            // 1. Trouve le descripteur de service pour notre DbContext
+            var descriptor = services.SingleOrDefault(
+                d =&gt; d.ServiceType == typeof(DbContextOptions&lt;CatalogDbContext&gt;));
+
+            // 2. Si trouvé, on le supprime
+            if (descriptor != null)
+            {
+                services.Remove(descriptor);
+            }
+
+            // 3. On ajoute un nouveau DbContext configuré pour utiliser une BD en mémoire
+            // Le nom de la base est unique pour éviter les conflits entre les tests
+            services.AddDbContext&lt;CatalogDbContext&gt;(options =&gt;
+            {
+                options.UseInMemoryDatabase($&quot;InMemoryDbForTesting-{Guid.NewGuid()}&quot;);
+            });
+        });
+    }
+}
+</div></li><li class="list__item" id="qsv5jr_61"><p id="qsv5jr_71"><span class="control" id="qsv5jr_73">&Eacute;crivez la classe de test</span> Cr&eacute;ez un fichier <code class="code" id="qsv5jr_74">ProductsControllerTests.cs</code>.</p><div class="code-block" data-lang="csharp">
+using System.Net;
+using System.Net.Http.Json;
+using CatalogService.Dtos;
+using CatalogService.Models;
+using Xunit;
+
+namespace CatalogService.Tests;
+
+// On indique à xUnit d'utiliser notre factory personnalisée
+public class ProductsControllerTests : IClassFixture&lt;CustomWebApplicationFactory&gt;
+{
+    private readonly HttpClient _client;
+
+    public ProductsControllerTests(CustomWebApplicationFactory factory)
+    {
+        _client = factory.CreateClient();
+    }
+
+    [Fact]
+    public async Task PostProduct_ShouldCreateProductAndReturn201Created()
+    {
+        // --- ARRANGE ---
+        var newProductRequest = new CreateProductRequest(&quot;Test Product&quot;, &quot;Description&quot;, 99.99m, 10);
+
+        // --- ACT ---
+        var response = await _client.PostAsJsonAsync(&quot;/api/products&quot;, newProductRequest);
+
+        // --- ASSERT ---
+        // 1. Vérifie le code de statut HTTP
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        // 2. Vérifie que le produit a bien été retourné dans le corps de la réponse
+        var createdProduct = await response.Content.ReadFromJsonAsync&lt;Product&gt;();
+        Assert.NotNull(createdProduct);
+        Assert.Equal(newProductRequest.Name, createdProduct.Name);
+        Assert.True(createdProduct.Id &gt; 0); // L'ID doit avoir été généré
+
+        // 3. (Optionnel) Vérifie que l'en-tête &quot;Location&quot; est correct
+        Assert.Equal($&quot;http://localhost/api/products/{createdProduct.Id}&quot;, 
+            response.Headers.Location?.ToString());
+    }
+}
+</div></li></ol><ol class="list _decimal"></ol></section><p id="qsv5jr_54">Ce test est incroyable : il a d&eacute;marr&eacute; notre service, envoy&eacute; une vraie requ&ecirc;te HTTP, travers&eacute; le middleware, atteint le controller, utilis&eacute; EF Core pour &eacute;crire dans une base de donn&eacute;es en m&eacute;moire, puis a g&eacute;n&eacute;r&eacute; une vraie r&eacute;ponse HTTP que nous avons pu inspecter. C'est un niveau de confiance bien sup&eacute;rieur &agrave; celui d'un test unitaire.</p></section><section class="chapter"><h2 id="exercice-22-nouvelle-num-rotation" data-toc="exercice-22-nouvelle-num-rotation">Exercice 22 (nouvelle num&eacute;rotation)</h2><p id="qsv5jr_75"><span class="control" id="qsv5jr_78">Votre t&acirc;che :</span> En vous basant sur la <code class="code" id="qsv5jr_79">CustomWebApplicationFactory</code> et la classe de test ci-dessus, ajoutez un nouveau test d'int&eacute;gration &agrave; <code class="code" id="qsv5jr_80">ProductsControllerTests.cs</code>. Ce test, nomm&eacute; <code class="code" id="qsv5jr_81">GetProductById_ShouldReturnNotFound_WhenProductDoesNotExist</code>, doit :</p><ol class="list _decimal" id="qsv5jr_76" type="1"><li class="list__item" id="qsv5jr_82"><p id="qsv5jr_84">Appeler l'endpoint <code class="code" id="qsv5jr_85">GET /api/products/{id}</code> avec un ID qui n'existe pas (par exemple, 999).</p></li><li class="list__item" id="qsv5jr_83"><p id="qsv5jr_86">V&eacute;rifier (<code class="code" id="qsv5jr_87">Assert</code>) que le code de statut de la r&eacute;ponse est bien <code class="code" id="qsv5jr_88">404 Not Found</code>.</p></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-22" data-toc="correction-exercice-22">Correction exercice 22</h3></div><div class="collapse__content"><p id="qsv5jr_89">Ajoutez simplement cette nouvelle m&eacute;thode de test &agrave; votre classe <code class="code" id="qsv5jr_92">ProductsControllerTests.cs</code>.</p><div class="code-block" data-lang="csharp">
+// Dans ProductsControllerTests.cs
+
+[Fact]
+public async Task GetProductById_ShouldReturnNotFound_WhenProductDoesNotExist()
+{
+    // --- ARRANGE ---
+    var nonExistentProductId = 999;
+
+    // --- ACT ---
+    var response = await _client.GetAsync($&quot;/api/products/{nonExistentProductId}&quot;);
+
+    // --- ASSERT ---
+    Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+}
+
+// Un autre test intéressant serait de d'abord créer un produit,
+// puis de vérifier qu'on peut le récupérer avec un GET.
+[Fact]
+public async Task GetProductById_ShouldReturnProduct_WhenProductExists()
+{
+    // Arrange: D'abord, créons un produit pour être sûr qu'il y en a un à récupérer
+    var newProductRequest = new CreateProductRequest(&quot;Find Me&quot;, &quot;Desc&quot;, 10, 1);
+    var createResponse = await _client.PostAsJsonAsync(&quot;/api/products&quot;, newProductRequest);
+    var createdProduct = await createResponse.Content.ReadFromJsonAsync&lt;Product&gt;();
+    
+    // Act
+    var response = await _client.GetAsync($&quot;/api/products/{createdProduct.Id}&quot;);
+    
+    // Assert
+    response.EnsureSuccessStatusCode(); // Vérifie que le statut est 2xx
+    var foundProduct = await response.Content.ReadFromJsonAsync&lt;Product&gt;();
+    Assert.NotNull(foundProduct);
+    Assert.Equal(createdProduct.Id, foundProduct.Id);
+    Assert.Equal(&quot;Find Me&quot;, foundProduct.Name);
+}
+</div><p id="qsv5jr_91">Ce deuxi&egrave;me exemple illustre bien comment on peut encha&icirc;ner les actions pour cr&eacute;er un &eacute;tat de d&eacute;part connu pour notre test.</p></div></div></section></section><section class="chapter"><h2 id="conclusion-de-ce-chapitre" data-toc="conclusion-de-ce-chapitre">Conclusion de ce chapitre</h2><p id="qsv5jr_93">Les tests d'int&eacute;gration sont votre &quot;deuxi&egrave;me filet de s&eacute;curit&eacute;&quot;. Ils vous donnent une grande confiance dans le fonctionnement interne de chacun de vos microservices. Avec <code class="code" id="qsv5jr_95">WebApplicationFactory</code>, vous disposez d'un outil extr&ecirc;mement puissant pour &eacute;crire des tests r&eacute;alistes, rapides et isol&eacute;s qui valident vos APIs de bout en bout.</p><p id="qsv5jr_94">Maintenant, la grande question demeure : nous savons que notre <code class="code" id="qsv5jr_96">CatalogService</code> fonctionne, et nous savons que notre <code class="code" id="qsv5jr_97">OrderService</code> fonctionne. Mais comment &ecirc;tre s&ucirc;r qu'ils peuvent toujours se parler correctement, m&ecirc;me apr&egrave;s avoir &eacute;volu&eacute; chacun de leur c&ocirc;t&eacute; ? C'est le d&eacute;fi que les tests de contrat vont nous aider &agrave; relever.</p></section><div class="last-modified">04 septembre 2025</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="011-01-unit-test.html" class="navigation-links__prev">Tests Unitaires (xUnit)</a><a href="011-03-contract-test.html" class="navigation-links__next">Tests Contractuels (Pact, Consumer-Driven Contracts)</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.js"></script></body></html>

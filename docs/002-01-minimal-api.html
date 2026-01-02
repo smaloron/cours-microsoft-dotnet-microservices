@@ -1,0 +1,161 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-01-02T16:43:36.243949"><title>Exposition des APIs : Minimal APIs et Controllers | dotNET microservices</title><script type="application/json" id="virtual-toc-data">[{"id":"l-analogie-du-food-truck-vs-le-restaurant-traditionnel","level":0,"title":"L\u0027analogie du food truck vs. le restaurant traditionnel","anchor":"#l-analogie-du-food-truck-vs-le-restaurant-traditionnel"},{"id":"petit-rappel-sur-les-api-restful-et-http","level":0,"title":"Petit rappel sur les API RESTful et HTTP","anchor":"#petit-rappel-sur-les-api-restful-et-http"},{"id":"approche-1-les-minimal-apis","level":0,"title":"Approche 1 : Les Minimal APIs","anchor":"#approche-1-les-minimal-apis"},{"id":"approche-2-les-controllers","level":0,"title":"Approche 2 : Les Controllers","anchor":"#approche-2-les-controllers"},{"id":"alors-que-choisir","level":0,"title":"Alors, que choisir ?","anchor":"#alors-que-choisir"},{"id":"exercice-5-ajouter-des-endpoints-de-lecture-et-de-suppression","level":0,"title":"Exercice 5 : Ajouter des endpoints de lecture et de suppression","anchor":"#exercice-5-ajouter-des-endpoints-de-lecture-et-de-suppression"},{"id":"conclusion-de-ce-chapitre","level":0,"title":"Conclusion de ce chapitre","anchor":"#conclusion-de-ce-chapitre"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Exposition des APIs : Minimal APIs et Controllers | dotNET microservices"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="dotNET microservices Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/002-01-minimal-api.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Exposition des APIs : Minimal APIs et Controllers | dotNET microservices"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/002-01-minimal-api.html#webpage",
+    "url": "writerside-documentation/002-01-minimal-api.html",
+    "name": "Exposition des APIs : Minimal APIs et Controllers | dotNET microservices",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "dotNET microservices Help"
+}</script><!-- End Schema.org --></head><body data-id="002-01-minimal-api" data-main-title="Exposition des APIs : Minimal APIs et Controllers" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="02-00-api.md|Module 2 : APIs, Contrats et Validation"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>dotNET microservices  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="002-01-minimal-api" id="002-01-minimal-api.md">Exposition des APIs : Minimal APIs et Controllers</h1><p id="-vp9lcz_3">Nous avons nos services, mais ils sont silencieux. Pour qu'ils deviennent utiles, nous devons leur donner un moyen de recevoir des requ&ecirc;tes et d'envoyer des r&eacute;ponses. En d'autres termes, nous devons exposer une API (Application Programming Interface). En ASP.NET Core, nous avons principalement deux approches pour y parvenir.</p><section class="chapter"><h2 id="l-analogie-du-food-truck-vs-le-restaurant-traditionnel" data-toc="l-analogie-du-food-truck-vs-le-restaurant-traditionnel">L'analogie du food truck vs. le restaurant traditionnel</h2><p id="-vp9lcz_11">Imaginez deux mani&egrave;res de servir de la nourriture :</p><ol class="list _decimal" id="-vp9lcz_12" type="1"><li class="list__item" id="-vp9lcz_14"><p id="-vp9lcz_16"><span class="control" id="-vp9lcz_17">Le Food Truck (Minimal APIs) :</span> C'est simple, direct et rapide. Le client commande directement au cuisinier par une petite fen&ecirc;tre. Le menu est affich&eacute; sur une ardoise. C'est parfait pour servir quelques plats sp&eacute;cialis&eacute;s de mani&egrave;re tr&egrave;s efficace. Le code est concis, tout est au m&ecirc;me endroit, et il y a tr&egrave;s peu de &quot;c&eacute;r&eacute;monie&quot;.</p></li><li class="list__item" id="-vp9lcz_15"><p id="-vp9lcz_18"><span class="control" id="-vp9lcz_19">Le Restaurant Traditionnel (Controllers) :</span> C'est une op&eacute;ration plus structur&eacute;e. Il y a une salle, des serveurs, et une cuisine organis&eacute;e en plusieurs postes (les &quot;actions&quot; du contr&ocirc;leur). Le chef de cuisine (le &quot;contr&ocirc;leur&quot;) supervise l'ensemble. Cette structure est id&eacute;ale pour g&eacute;rer un menu complexe, de nombreuses tables et une grande &eacute;quipe. Elle offre une organisation claire et une s&eacute;paration des responsabilit&eacute;s.</p></li></ol><p id="-vp9lcz_13">Les deux approches servent de la nourriture, mais elles le font de mani&egrave;re diff&eacute;rente, chacune avec ses avantages. En ASP.NET Core, c'est la m&ecirc;me chose !</p></section><section class="chapter"><h2 id="petit-rappel-sur-les-api-restful-et-http" data-toc="petit-rappel-sur-les-api-restful-et-http">Petit rappel sur les API RESTful et HTTP</h2><p id="-vp9lcz_20">Avant de plonger dans le code, rappelons-nous que nos APIs communiqueront via le protocole HTTP. Nous utilisons des &quot; verbes&quot; HTTP pour indiquer l'intention de la requ&ecirc;te :</p><ul class="list _bullet" id="-vp9lcz_21"><li class="list__item" id="-vp9lcz_23"><p id="-vp9lcz_28"><code class="code" id="-vp9lcz_29">GET</code>: R&eacute;cup&eacute;rer des donn&eacute;es (ex: lister tous les produits).</p></li><li class="list__item" id="-vp9lcz_24"><p id="-vp9lcz_30"><code class="code" id="-vp9lcz_31">POST</code>: Cr&eacute;er une nouvelle ressource (ex: ajouter un nouveau produit).</p></li><li class="list__item" id="-vp9lcz_25"><p id="-vp9lcz_32"><code class="code" id="-vp9lcz_33">PUT</code>: Mettre &agrave; jour une ressource existante dans son int&eacute;gralit&eacute;.</p></li><li class="list__item" id="-vp9lcz_26"><p id="-vp9lcz_34"><code class="code" id="-vp9lcz_35">DELETE</code>: Supprimer une ressource.</p></li><li class="list__item" id="-vp9lcz_27"><p id="-vp9lcz_36"><code class="code" id="-vp9lcz_37">PATCH</code>: Mettre &agrave; jour partiellement une ressource.</p></li></ul><p id="-vp9lcz_22">Une API bien con&ccedil;ue, qui respecte ces conventions, est dite &quot;RESTful&quot;.</p></section><section class="chapter"><h2 id="approche-1-les-minimal-apis" data-toc="approche-1-les-minimal-apis">Approche 1 : Les Minimal APIs</h2><p id="-vp9lcz_38">Introduites avec .NET 6, les Minimal APIs permettent de cr&eacute;er des endpoints HTTP avec un minimum de code, directement dans le fichier <code class="code" id="-vp9lcz_43">Program.cs</code>. C'est l'approche &quot;food truck&quot;.</p><p id="-vp9lcz_39"><span class="control" id="-vp9lcz_44">Exemple : Cr&eacute;er des endpoints pour des produits avec les Minimal APIs</span></p><p id="-vp9lcz_40">Modifions le <code class="code" id="-vp9lcz_45">Program.cs</code> de notre <code class="code" id="-vp9lcz_46">CatalogService</code> pour g&eacute;rer une liste de produits en m&eacute;moire.</p><div class="code-block" data-lang="csharp">
+// src/CatalogService/Program.cs
+
+var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+
+// Notre &quot;base de données&quot; en mémoire pour l'exemple.
+var products = new List&lt;Product&gt;
+{
+    new Product(1, &quot;Super Chaise Gamer&quot;, 299.99m),
+    new Product(2, &quot;Clavier Mécanique RGB&quot;, 120.50m)
+};
+
+// Endpoint pour récupérer tous les produits
+// GET /products
+app.MapGet(&quot;/products&quot;, () =&gt; {
+    return Results.Ok(products);
+});
+
+// Endpoint pour créer un nouveau produit
+// POST /products
+app.MapPost(&quot;/products&quot;, (Product product) =&gt; {
+    products.Add(product);
+    // Retourne un statut 201 Created avec l'URL pour récupérer le nouveau produit
+    return Results.Created($&quot;/products/{product.Id}&quot;, product);
+});
+
+app.Run();
+
+// Notre modèle de données simple
+public record Product(int Id, string Name, decimal Price);
+</div><aside class="prompt" data-type="note" data-title="" id="-vp9lcz_42"><p>Le type `record` en C# est parfait pour les objets de transfert de donn&eacute;es (DTOs). Il est immuable et simplifie grandement la d&eacute;claration des mod&egrave;les.</p></aside></section><section class="chapter"><h2 id="approche-2-les-controllers" data-toc="approche-2-les-controllers">Approche 2 : Les Controllers</h2><p id="-vp9lcz_47">C'est l'approche classique et plus structur&eacute;e, disponible depuis les d&eacute;buts d'ASP.NET Core. La logique de l'API est plac&eacute;e dans des classes d&eacute;di&eacute;es appel&eacute;es &quot;Controllers&quot;. C'est notre &quot;restaurant traditionnel&quot;.</p><p id="-vp9lcz_48"><span class="control" id="-vp9lcz_53">Exemple : Cr&eacute;er les m&ecirc;mes endpoints avec un Controller</span></p><ol class="list _decimal" id="-vp9lcz_49" type="1"><li class="list__item" id="-vp9lcz_54"><p id="-vp9lcz_56">D'abord, cr&eacute;ez un dossier <code class="code" id="-vp9lcz_57">Controllers</code> dans le projet <code class="code" id="-vp9lcz_58">CatalogService</code>.</p></li><li class="list__item" id="-vp9lcz_55"><p id="-vp9lcz_59">Ensuite, cr&eacute;ez un fichier <code class="code" id="-vp9lcz_60">ProductsController.cs</code> &agrave; l'int&eacute;rieur.</p></li></ol><div class="code-block" data-lang="csharp">
+// src/CatalogService/Controllers/ProductsController.cs
+
+using Microsoft.AspNetCore.Mvc;
+
+[ApiController]
+[Route(&quot;api/[controller]&quot;)] // Définit la route de base : /api/Products
+public class ProductsController : ControllerBase
+{
+    // &quot;Base de données&quot; en mémoire, statique pour la garder entre les appels
+    private static readonly List&lt;Product&gt; _products = new List&lt;Product&gt;
+    {
+        new Product(1, &quot;Super Chaise Gamer&quot;, 299.99m),
+        new Product(2, &quot;Clavier Mécanique RGB&quot;, 120.50m)
+    };
+
+    // GET /api/products
+    [HttpGet]
+    public ActionResult&lt;List&lt;Product&gt;&gt; GetProducts()
+    {
+        return Ok(_products);
+    }
+
+    // POST /api/products
+    [HttpPost]
+    public ActionResult&lt;Product&gt; CreateProduct(Product product)
+    {
+        _products.Add(product);
+        return CreatedAtAction(nameof(GetProducts), 
+            new { id = product.Id }, product);
+    }
+}
+
+// Le modèle peut être dans un fichier séparé, par exemple Models/Product.cs
+public record Product(int Id, string Name, decimal Price);
+</div><ol class="list _decimal" id="-vp9lcz_51" type="1" start="3"><li class="list__item" id="-vp9lcz_61"><p id="-vp9lcz_62">Enfin, il faut modifier le <code class="code" id="-vp9lcz_63">Program.cs</code> pour qu'il reconnaisse les controllers.</p></li></ol><div class="code-block" data-lang="csharp">
+// src/CatalogService/Program.cs (version pour les Controllers)
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Ajoute les services nécessaires pour les controllers
+builder.Services.AddControllers();
+
+var app = builder.Build();
+
+// Indique à l'application d'utiliser le routage des controllers
+app.MapControllers();
+
+app.Run();
+</div></section><section class="chapter"><h2 id="alors-que-choisir" data-toc="alors-que-choisir">Alors, que choisir ?</h2><p id="-vp9lcz_64">C'est la grande question ! Aucune approche n'est meilleure que l'autre, tout d&eacute;pend du contexte.</p><div class="tabs" id="-vp9lcz_65" data-anchors="[-vp9lcz_68,-vp9lcz_69]"><div class="tabs__content" data-gtm="tab" id="-vp9lcz_68" data-title="Quand utiliser les Minimal APIs ?"><p>✅ **Id&eacute;al pour :** * Les microservices tr&egrave;s simples avec peu d'endpoints. * Le prototypage rapide. * Les applications o&ugrave; la performance est critique (moins de couches interm&eacute;diaires). * Si vous aimez un style de codage plus fonctionnel et concis. </p><p id="-vp9lcz_70">❌ <span class="control" id="-vp9lcz_72">Moins adapt&eacute; pour :</span></p><ul class="list _bullet" id="-vp9lcz_71"><li class="list__item" id="-vp9lcz_73"><p id="-vp9lcz_75">Les grosses APIs avec des dizaines d'endpoints. Le fichier <code class="code" id="-vp9lcz_76">Program.cs</code> peut vite devenir illisible.</p></li><li class="list__item" id="-vp9lcz_74"><p id="-vp9lcz_77">Les projets o&ugrave; une s&eacute;paration stricte des responsabilit&eacute;s est une priorit&eacute; pour l'&eacute;quipe.</p></li></ul></div><div class="tabs__content" data-gtm="tab" id="-vp9lcz_69" data-title="Quand utiliser les Controllers ?"><p>✅ **Id&eacute;al pour :** * Les APIs complexes avec de nombreux endpoints et une logique m&eacute;tier riche. * Les &eacute;quipes habitu&eacute;es au pattern MVC (Mod&egrave;le-Vue-Contr&ocirc;leur). * Quand vous avez besoin de regrouper des actions li&eacute;es (toutes les actions sur les `Products` dans `ProductsController`). * La structure est claire et &eacute;volutive. </p><p id="-vp9lcz_78">❌ <span class="control" id="-vp9lcz_80">Moins adapt&eacute; pour :</span></p><ul class="list _bullet" id="-vp9lcz_79"><li class="list__item" id="-vp9lcz_81"><p id="-vp9lcz_82">Des APIs tr&egrave;s simples o&ugrave; le &quot;boilerplate&quot; (code de c&eacute;r&eacute;monie) des controllers peut sembler lourd.</p></li></ul></div></div><style>.theme-dark .plantuml > svg {filter: hue-rotate(180deg) invert(0.9);}div.plantuml {overflow-x: auto;}</style><div class="plantuml"><?xml version="1.0" encoding="us-ascii" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="235px" preserveAspectRatio="none" style="width:1137px;height:235px;background:#FFFFFF;" version="1.1" viewBox="0 0 1137 235" width="1137px" zoomAndPan="magnify"><defs/><g><!--cluster Minimal API--><g id="cluster_Minimal API"><path d="M8.5,90.19 L97.5,90.19 A3.75,3.75 0 0 1 100,92.69 L107,112.6783 L354.5,112.6783 A2.5,2.5 0 0 1 357,115.1783 L357,201.67 A2.5,2.5 0 0 1 354.5,204.17 L8.5,204.17 A2.5,2.5 0 0 1 6,201.67 L6,92.69 A2.5,2.5 0 0 1 8.5,90.19 " fill="none" style="stroke:#000000;stroke-width:1.5;"/><line style="stroke:#000000;stroke-width:1.5;" x1="6" x2="107" y1="112.6783" y2="112.6783"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="88" x="10" y="105.7252">Minimal API</text></g><!--cluster API avec Controllers--><g id="cluster_API avec Controllers"><path d="M383.5,47.19 L530.5,47.19 A3.75,3.75 0 0 1 533,49.69 L540,69.6783 L1127.5,69.6783 A2.5,2.5 0 0 1 1130,72.1783 L1130,225.67 A2.5,2.5 0 0 1 1127.5,228.17 L383.5,228.17 A2.5,2.5 0 0 1 381,225.67 L381,49.69 A2.5,2.5 0 0 1 383.5,47.19 " fill="none" style="stroke:#000000;stroke-width:1.5;"/><line style="stroke:#000000;stroke-width:1.5;" x1="381" x2="540" y1="69.6783" y2="69.6783"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="146" x="385" y="62.7252">API avec Controllers</text></g><!--cluster Controllers--><g id="cluster_Controllers"><path d="M407.5,90.19 L489.5,90.19 A3.75,3.75 0 0 1 492,92.69 L499,112.6783 L622.5,112.6783 A2.5,2.5 0 0 1 625,115.1783 L625,201.67 A2.5,2.5 0 0 1 622.5,204.17 L407.5,204.17 A2.5,2.5 0 0 1 405,201.67 L405,92.69 A2.5,2.5 0 0 1 407.5,90.19 " fill="none" style="stroke:#000000;stroke-width:1.5;"/><line style="stroke:#000000;stroke-width:1.5;" x1="405" x2="499" y1="112.6783" y2="112.6783"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="81" x="409" y="105.7252">Controllers</text></g><!--entity ProgMin--><g id="elem_ProgMin"><rect fill="#F1F1F1" height="62.9766" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="117" x="22.5" y="125.19"/><rect fill="#F1F1F1" height="10" style="stroke:#181818;stroke-width:0.5;" width="15" x="119.5" y="130.19"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="117.5" y="132.19"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="117.5" y="136.19"/><text fill="#000000" font-family="sans-serif" font-size="14" font-style="italic" lengthAdjust="spacing" textLength="38" x="57" y="158.7252">&#171;File&#187;</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="77" x="37.5" y="175.2134">Program.cs</text></g><g id="elem_GMN4"><path d="M174.5,128.72 L174.5,152.68 L139.77,156.68 L174.5,160.68 L174.5,184.6516 A0,0 0 0 0 174.5,184.6516 L341.5,184.6516 A0,0 0 0 0 341.5,184.6516 L341.5,138.72 L331.5,128.72 L174.5,128.72 A0,0 0 0 0 174.5,128.72 " fill="#FAFAFA" style="stroke:#181818;stroke-width:0.5;"/><path d="M331.5,128.72 L331.5,138.72 L341.5,138.72 L331.5,128.72 " fill="#FAFAFA" style="stroke:#181818;stroke-width:0.5;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="99" x="180.5" y="146.2884">- Configuration</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="145" x="180.5" y="161.5989">- D&#233;finition des routes</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="146" x="180.5" y="176.9095">- Logique des handlers</text></g><!--entity ProgCtrl--><g id="elem_ProgCtrl"><rect fill="#F1F1F1" height="62.9766" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="117" x="749.5" y="125.19"/><rect fill="#F1F1F1" height="10" style="stroke:#181818;stroke-width:0.5;" width="15" x="846.5" y="130.19"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="844.5" y="132.19"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="844.5" y="136.19"/><text fill="#000000" font-family="sans-serif" font-size="14" font-style="italic" lengthAdjust="spacing" textLength="38" x="784" y="158.7252">&#171;File&#187;</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="77" x="764.5" y="175.2134">Program.cs</text></g><g id="elem_GMN12"><path d="M901.5,136.37 L901.5,176.9911 L1114.5,176.9911 L1114.5,146.37 L1104.5,136.37 L901.5,136.37 " fill="#FAFAFA" style="stroke:#181818;stroke-width:0.5;"/><path d="M1104.5,136.37 L1104.5,146.37 L1114.5,146.37 L1104.5,136.37 " fill="#FAFAFA" style="stroke:#181818;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="146" x="907.5" y="153.9384">- Logique des handlers</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="192" x="907.5" y="169.2489">- Regroupement par ressource</text></g><!--entity Ctrl--><g id="elem_Ctrl"><rect fill="#F1F1F1" height="62.9766" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="188" x="421" y="125.19"/><rect fill="#F1F1F1" height="10" style="stroke:#181818;stroke-width:0.5;" width="15" x="589" y="130.19"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="587" y="132.19"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="587" y="136.19"/><text fill="#000000" font-family="sans-serif" font-size="14" font-style="italic" lengthAdjust="spacing" textLength="38" x="491" y="158.7252">&#171;File&#187;</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="148" x="436" y="175.2134">ProductsController.cs</text></g><!--link ProgCtrl to Ctrl--><g id="link_ProgCtrl_Ctrl"><path d="M749.27,156.68 C709.23,156.68 661.32,156.68 615.32,156.68 " fill="none" id="ProgCtrl-to-Ctrl" style="stroke:#181818;stroke-width:1.0;"/><polygon fill="#181818" points="609.32,156.68,618.32,160.68,614.32,156.68,618.32,152.68,609.32,156.68" style="stroke:#181818;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="104" x="627.25" y="150.2484">MapControllers()</text></g><!--link Ctrl to GMN12--><g id="link_Ctrl_GMN12"><path d="M530.51,124.98 C548.95,91.65 583.28,41.66 630.5,24.19 C679.69,6 817.31,6 866.5,24.19 C924.42,45.62 972.01,104.4 994.32,135.98 " fill="none" id="Ctrl-GMN12" style="stroke:#181818;stroke-width:1.0;stroke-dasharray:7.0,7.0;"/></g><!--SRC=[ZL71IiGm5BptAuQUzB1-W2m5MH645HQluY6ahsdODA- -95vaFyZlyCTC8zlkgeWvlCFCPEPb4lRMZqhKW84zwrvu84H9L5MZqdjb2FM3zNPG3ZUx-nfl5V9vsWcRVEjAXsUirtVMKTD01KnurXUHvqWGQ_e8xiuOO8KD-ywQ92fQNj3RZ_SknqqOMWeGJf72J6_Ps9T4XUgLRnt95qc-BNdLuMJnl33KA-afAmgxIVsl5soYkABgsBKag7ynE9gqISUmy3_yPgz3cMKSCx1g2e_htB8QJr8kBkj5VbxaRFXd8HFvI2RtDz90FYB_CeH2u2IQldNs2G00]--></g></svg></div><aside class="prompt" data-type="tip" data-title="" id="-vp9lcz_67"><p>**Le meilleur des deux mondes !** Rien ne vous emp&ecirc;che de mixer les deux approches dans un m&ecirc;me projet. Vous pouvez utiliser des controllers pour vos ressources m&eacute;tier complexes et une Minimal API pour un endpoint simple comme un &quot;health check&quot;.</p></aside></section><section class="chapter"><h2 id="exercice-5-ajouter-des-endpoints-de-lecture-et-de-suppression" data-toc="exercice-5-ajouter-des-endpoints-de-lecture-et-de-suppression">Exercice 5 : Ajouter des endpoints de lecture et de suppression</h2><p id="-vp9lcz_83"><span class="control" id="-vp9lcz_86">Votre t&acirc;che :</span> En partant de l'un des exemples ci-dessus (au choix, Minimal APIs ou Controller), ajoutez les deux endpoints suivants &agrave; votre <code class="code" id="-vp9lcz_87">CatalogService</code>:</p><ol class="list _decimal" id="-vp9lcz_84" type="1"><li class="list__item" id="-vp9lcz_88"><p id="-vp9lcz_90">Un endpoint pour <span class="control" id="-vp9lcz_92">r&eacute;cup&eacute;rer un produit par son ID</span>.</p><ul class="list _bullet" id="-vp9lcz_91"><li class="list__item" id="-vp9lcz_93"><p id="-vp9lcz_96">Verbe HTTP : <code class="code" id="-vp9lcz_97">GET</code></p></li><li class="list__item" id="-vp9lcz_94"><p id="-vp9lcz_98">Route : <code class="code" id="-vp9lcz_99">/products/{id}</code> (ou <code class="code" id="-vp9lcz_100">/api/products/{id}</code> pour le controller)</p></li><li class="list__item" id="-vp9lcz_95"><p id="-vp9lcz_101">Comportement : S'il est trouv&eacute;, retourne le produit avec un statut <code class="code" id="-vp9lcz_102">200 OK</code>. Sinon, retourne un statut <code class="code" id="-vp9lcz_103">404 Not Found</code>.</p></li></ul></li><li class="list__item" id="-vp9lcz_89"><p id="-vp9lcz_104">Un endpoint pour <span class="control" id="-vp9lcz_106">supprimer un produit par son ID</span>.</p><ul class="list _bullet" id="-vp9lcz_105"><li class="list__item" id="-vp9lcz_107"><p id="-vp9lcz_110">Verbe HTTP : <code class="code" id="-vp9lcz_111">DELETE</code></p></li><li class="list__item" id="-vp9lcz_108"><p id="-vp9lcz_112">Route : <code class="code" id="-vp9lcz_113">/products/{id}</code> (ou <code class="code" id="-vp9lcz_114">/api/products/{id}</code>)</p></li><li class="list__item" id="-vp9lcz_109"><p id="-vp9lcz_115">Comportement : S'il est trouv&eacute;, le supprime et retourne un statut <code class="code" id="-vp9lcz_116">204 No Content</code>. Sinon, retourne un statut <code class="code" id="-vp9lcz_117">404 Not Found</code>.</p></li></ul></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-5" data-toc="correction-exercice-5">Correction exercice 5</h3></div><div class="collapse__content"><div class="tabs" id="-vp9lcz_118" data-anchors="[-vp9lcz_119,-vp9lcz_120]"><div class="tabs__content" data-gtm="tab" id="-vp9lcz_119" data-title="Solution avec Minimal APIs"><p>Ajoutez simplement ces deux `Map...` &agrave; votre fichier `Program.cs`. </p><div class="code-block" data-lang="csharp" data-title="C#">
+// src/CatalogService/Program.cs (ajouts)
+
+// ... (code existant avec la liste de produits) ...
+
+// Endpoint pour récupérer un produit par son ID
+// GET /products/1
+app.MapGet(&quot;/products/{id}&quot;, (int id) =&gt; {
+    var product = products.FirstOrDefault(p =&gt; p.Id == id);
+    if (product is null)
+    {
+        // Si le produit n'est pas trouvé, retourne 404 Not Found
+        return Results.NotFound();
+    }
+    return Results.Ok(product);
+});
+
+// Endpoint pour supprimer un produit par son ID
+// DELETE /products/1
+app.MapDelete(&quot;/products/{id}&quot;, (int id) =&gt; {
+    var product = products.FirstOrDefault(p =&gt; p.Id == id);
+    if (product is null)
+    {
+        return Results.NotFound();
+    }
+    products.Remove(product);
+    // Retourne un statut 204 No Content pour indiquer le succès
+    return Results.NoContent();
+});
+
+app.Run();
+
+// ... (record Product) ...
+</div></div><div class="tabs__content" data-gtm="tab" id="-vp9lcz_120" data-title="Solution avec Controllers"><p>Ajoutez ces deux m&eacute;thodes d'action &agrave; votre classe `ProductsController.cs`. </p><div class="code-block" data-lang="csharp" data-title="C#">
+// src/CatalogService/Controllers/ProductsController.cs (ajouts)
+
+// ... (using et classe de controller) ...
+
+    // GET /api/products/1
+    [HttpGet(&quot;{id}&quot;)]
+    public ActionResult&lt;Product&gt; GetProductById(int id)
+    {
+        var product = _products.FirstOrDefault(p =&gt; p.Id == id);
+        if (product == null)
+        {
+            // Si le produit n'est pas trouvé, retourne 404 Not Found
+            return NotFound();
+        }
+        return Ok(product);
+    }
+
+    // DELETE /api/products/1
+    [HttpDelete(&quot;{id}&quot;)]
+    public IActionResult DeleteProduct(int id)
+    {
+        var product = _products.FirstOrDefault(p =&gt; p.Id == id);
+        if (product == null)
+        {
+            return NotFound();
+        }
+        _products.Remove(product);
+        // Retourne un statut 204 No Content
+        return NoContent();
+    }
+}
+</div></div></div></div></div></section></section><section class="chapter"><h2 id="conclusion-de-ce-chapitre" data-toc="conclusion-de-ce-chapitre">Conclusion de ce chapitre</h2><p id="-vp9lcz_123">Vous savez d&eacute;sormais comment &quot;ouvrir&quot; vos services au monde ext&eacute;rieur en cr&eacute;ant des APIs. Vous ma&icirc;trisez les deux approches principales propos&eacute;es par ASP.NET Core et, surtout, vous avez les cl&eacute;s pour d&eacute;cider laquelle utiliser en fonction de votre situation.</p><p id="-vp9lcz_124">Nous avons un comptoir de service, mais nous n'avons pas encore de menu clair pour nos clients. Comment un autre d&eacute;veloppeur peut-il savoir quels endpoints existent et comment les appeler ? C'est ce que nous allons r&eacute;soudre dans le prochain chapitre en int&eacute;grant la documentation OpenAPI avec Swagger.</p></section><div class="last-modified">04 septembre 2025</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="02-00-api.html" class="navigation-links__prev">Module 2 : APIs, Contrats et Validation</a><a href="002-02-api-documentation.html" class="navigation-links__next">Documentation d'API avec Swagger/OpenAPI</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.js"></script></body></html>

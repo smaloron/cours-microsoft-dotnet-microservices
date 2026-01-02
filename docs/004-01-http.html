@@ -1,0 +1,181 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-01-02T16:43:36.028361"><title>Communication Synchrone : REST/HTTP avec `HttpClientFactory` | dotNET microservices</title><script type="application/json" id="virtual-toc-data">[{"id":"le-probl-me-avec-new-httpclient","level":0,"title":"Le problème avec new HttpClient()","anchor":"#le-probl-me-avec-new-httpclient"},{"id":"la-solution-ihttpclientfactory","level":0,"title":"La solution : IHttpClientFactory","anchor":"#la-solution-ihttpclientfactory"},{"id":"mise-en-uvre-de-ihttpclientfactory-dans-orderservice","level":0,"title":"Mise en œuvre de IHttpClientFactory dans OrderService","anchor":"#mise-en-uvre-de-ihttpclientfactory-dans-orderservice"},{"id":"am-lioration-les-clients-typ-s-typed-clients","level":0,"title":"Amélioration : Les Clients Typés (Typed Clients)","anchor":"#am-lioration-les-clients-typ-s-typed-clients"},{"id":"exercice-13-v-rifier-le-stock-du-produit","level":0,"title":"Exercice 13 : Vérifier le stock du produit","anchor":"#exercice-13-v-rifier-le-stock-du-produit"},{"id":"conclusion-de-ce-chapitre","level":0,"title":"Conclusion de ce chapitre","anchor":"#conclusion-de-ce-chapitre"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Communication Synchrone : REST/HTTP avec `HttpClientFactory` | dotNET microservices"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="dotNET microservices Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/004-01-http.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Communication Synchrone : REST/HTTP avec `HttpClientFactory` | dotNET microservices"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/004-01-http.html#webpage",
+    "url": "writerside-documentation/004-01-http.html",
+    "name": "Communication Synchrone : REST/HTTP avec `HttpClientFactory` | dotNET microservices",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "dotNET microservices Help"
+}</script><!-- End Schema.org --></head><body data-id="004-01-http" data-main-title="Communication Synchrone : REST/HTTP avec `HttpClientFactory`" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="004-00-module-4-interservices-communication.md|Module 4 : Communication Inter-Services et Résilience"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>dotNET microservices  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="004-01-http" id="004-01-http.md">Communication Synchrone : REST/HTTP avec `HttpClientFactory`</h1><p id="-dgmax7_3">Dans un environnement microservices, les services doivent se parler. Une des mani&egrave;res les plus directes de le faire est la communication <span class="control" id="-dgmax7_11">synchrone</span>: le <code class="code" id="-dgmax7_12">OrderService</code> envoie une requ&ecirc;te HTTP au <code class="code" id="-dgmax7_13">CatalogService</code> et attend (bloque) jusqu'&agrave; ce qu'il re&ccedil;oive une r&eacute;ponse. C'est simple &agrave; comprendre et &agrave; mettre en &oelig;uvre. L'outil de choix pour effectuer ces appels en .NET est la classe <code class="code" id="-dgmax7_14">HttpClient</code>.</p><section class="chapter"><h2 id="le-probl-me-avec-new-httpclient" data-toc="le-probl-me-avec-new-httpclient">Le probl&egrave;me avec <code class="code" id="-dgmax7_18">new HttpClient()</code></h2><p id="-dgmax7_16">Pendant des ann&eacute;es, beaucoup de d&eacute;veloppeurs ont utilis&eacute; <code class="code" id="-dgmax7_19">HttpClient</code> de la mauvaise mani&egrave;re.</p><ol class="list _decimal" id="-dgmax7_17" type="1"><li class="list__item" id="-dgmax7_20"><p id="-dgmax7_22"><span class="control" id="-dgmax7_25"><code class="code" id="-dgmax7_26">new HttpClient()</code> dans une boucle :</span></p><div class="code-block" data-lang="csharp">
+// NE PAS FAIRE ÇA !
+foreach (var id in productIds)
+{
+    using (var client = new HttpClient())
+    {
+        // ...
+    }
+}
+</div><p id="-dgmax7_24">C'est une tr&egrave;s mauvaise pratique. Chaque <code class="code" id="-dgmax7_27">new HttpClient()</code> ouvre un nouveau socket. En cas de charge &eacute;lev&eacute;e, cela peut &eacute;puiser le nombre de sockets disponibles sur la machine (un probl&egrave;me connu sous le nom de &quot;socket exhaustion&quot;).</p></li><li class="list__item" id="-dgmax7_21"><p id="-dgmax7_28"><span class="control" id="-dgmax7_31"><code class="code" id="-dgmax7_32">HttpClient</code> en singleton statique :</span></p><div class="code-block" data-lang="csharp">
+// Mieux, mais pas parfait.
+private static readonly HttpClient _client = new HttpClient();
+</div><p id="-dgmax7_30">C'est mieux, car on r&eacute;utilise le m&ecirc;me client et les sockets. Le probl&egrave;me ? Un <code class="code" id="-dgmax7_33">HttpClient</code> statique ne respecte pas les changements de DNS. Si votre <code class="code" id="-dgmax7_34">CatalogService</code> change d'adresse IP (ce qui est courant dans les environnements cloud orchestr&eacute;s), votre <code class="code" id="-dgmax7_35">OrderService</code> continuera d'appeler l'ancienne adresse jusqu'&agrave; son red&eacute;marrage.</p></li></ol></section><section class="chapter"><h2 id="la-solution-ihttpclientfactory" data-toc="la-solution-ihttpclientfactory">La solution : <code class="code" id="-dgmax7_41">IHttpClientFactory</code></h2><p id="-dgmax7_37">Pour r&eacute;soudre ces probl&egrave;mes, l'&eacute;quipe ASP.NET Core a introduit <code class="code" id="-dgmax7_42">IHttpClientFactory</code>. C'est une &quot;usine&quot; qui g&egrave;re le cycle de vie des instances de <code class="code" id="-dgmax7_43">HttpClient</code> pour vous.</p><p id="-dgmax7_38"><span class="control" id="-dgmax7_44">L'analogie de la flotte de voitures de location</span></p><p id="-dgmax7_39">Imaginez que vous deviez souvent vous d&eacute;placer en voiture.</p><ul class="list _bullet" id="-dgmax7_40"><li class="list__item" id="-dgmax7_45"><p id="-dgmax7_48"><span class="control" id="-dgmax7_49"><code class="code" id="-dgmax7_50">new HttpClient()</code>:</span> C'est comme si vous achetiez une voiture neuve pour chaque trajet et la jetiez &agrave; la casse &agrave; la fin. C'est un gaspillage monumental de ressources.</p></li><li class="list__item" id="-dgmax7_46"><p id="-dgmax7_51"><span class="control" id="-dgmax7_52"><code class="code" id="-dgmax7_53">HttpClient</code> statique :</span> C'est comme si vous aviez une seule voiture personnelle. C'est efficace, mais si votre voiture tombe en panne ou si vous avez besoin d'un autre type de v&eacute;hicule, vous &ecirc;tes coinc&eacute;. De plus, son GPS n'est jamais mis &agrave; jour.</p></li><li class="list__item" id="-dgmax7_47"><p id="-dgmax7_54"><span class="control" id="-dgmax7_56"><code class="code" id="-dgmax7_57">IHttpClientFactory</code>:</span> C'est comme avoir un abonnement &agrave; un service de location de voitures.</p><ul class="list _bullet" id="-dgmax7_55"><li class="list__item" id="-dgmax7_58"><p id="-dgmax7_61"><span class="control" id="-dgmax7_62">Pooling :</span> Le service g&egrave;re une flotte de voitures (<code class="code" id="-dgmax7_63">HttpClientMessageHandler</code>). Quand vous avez besoin d'une voiture, il vous en pr&ecirc;te une qui est disponible et en bon &eacute;tat. Vous ne vous souciez pas de sa maintenance.</p></li><li class="list__item" id="-dgmax7_59"><p id="-dgmax7_64"><span class="control" id="-dgmax7_65">Configuration centralis&eacute;e :</span> Vous pouvez configurer des &quot;types&quot; de voitures. Par exemple, une &quot;voiture pour la ville&quot; (<code class="code" id="-dgmax7_66">CatalogServiceClient</code>) qui a une configuration par d&eacute;faut (adresse de base, en-t&ecirc;tes HTTP sp&eacute;cifiques).</p></li><li class="list__item" id="-dgmax7_60"><p id="-dgmax7_67"><span class="control" id="-dgmax7_68">Rotation :</span> Le service de location renouvelle r&eacute;guli&egrave;rement sa flotte de voitures pour s'assurer qu'elles sont modernes et fiables (gestion du cycle de vie des handlers pour &eacute;viter les probl&egrave;mes de DNS).</p></li></ul></li></ul></section><section class="chapter"><h2 id="mise-en-uvre-de-ihttpclientfactory-dans-orderservice" data-toc="mise-en-uvre-de-ihttpclientfactory-dans-orderservice">Mise en &oelig;uvre de <code class="code" id="-dgmax7_72">IHttpClientFactory</code> dans <code class="code" id="-dgmax7_73">OrderService</code></h2><p id="-dgmax7_70">Configurons notre <code class="code" id="-dgmax7_74">OrderService</code> pour qu'il puisse appeler le <code class="code" id="-dgmax7_75">CatalogService</code>.</p><section class="procedure-steps"><h3 id="-dgmax7_71" data-toc="-dgmax7_71">Configuration de HttpClientFactory</h3><ol class="list _decimal" id="-dgmax7_76" type="1"><li class="list__item" id="-dgmax7_77"><p id="-dgmax7_79"><span class="control" id="-dgmax7_81">Enregistrez <code class="code" id="-dgmax7_82">IHttpClientFactory</code> dans <code class="code" id="-dgmax7_83">Program.cs</code> de <code class="code" id="-dgmax7_84">OrderService</code></span> D'abord, il faut ajouter le service &agrave; notre conteneur d'injection de d&eacute;pendances.</p><div class="code-block" data-lang="csharp">
+// src/OrderService/Program.cs
+var builder = WebApplication.CreateBuilder(args);
+
+// ...
+
+// Ajoute IHttpClientFactory au conteneur de services
+builder.Services.AddHttpClient();
+
+// ...
+var app = builder.Build();
+// ...
+</div></li><li class="list__item" id="-dgmax7_78"><p id="-dgmax7_85"><span class="control" id="-dgmax7_88">Injectez et utilisez <code class="code" id="-dgmax7_92">IHttpClientFactory</code></span> Dans notre <code class="code" id="-dgmax7_89">OrdersController</code> (ou l&agrave; o&ugrave; vous devez faire l'appel), nous pouvons maintenant injecter <code class="code" id="-dgmax7_90">IHttpClientFactory</code> et l'utiliser pour cr&eacute;er un <code class="code" id="-dgmax7_91">HttpClient</code>.</p><div class="code-block" data-lang="csharp">
+// src/OrderService/Controllers/OrdersController.cs
+
+[ApiController]
+[Route(&quot;api/[controller]&quot;)]
+public class OrdersController : ControllerBase
+{
+    private readonly IHttpClientFactory _httpClientFactory;
+
+    public OrdersController(IHttpClientFactory httpClientFactory)
+    {
+        _httpClientFactory = httpClientFactory;
+    }
+
+    [HttpPost]
+    public async Task&lt;IActionResult&gt; CreateOrder()
+    {
+        // Simule la réception d'une commande pour le produit 1
+        var productId = 1;
+
+        // Crée un HttpClient à partir de la factory
+        var client = _httpClientFactory.CreateClient();
+
+        try
+        {
+            // Appel au CatalogService (qui tourne sur le port 5001)
+            var response = await client.GetAsync($&quot;http://localhost:5001/api/products/{productId}&quot;);
+
+            if (response.IsSuccessStatusCode)
+            {
+                // Pour l'instant, on se contente de logger le succès
+                Console.WriteLine(&quot;Le produit existe dans le catalogue !&quot;);
+                return Ok(&quot;Commande créée (simulation).&quot;);
+            }
+            else
+            {
+                // Le produit n'existe pas ou le service est en panne
+                return BadRequest(&quot;Le produit n'existe pas ou le catalogue est indisponible.&quot;);
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            // Gère les erreurs réseau (ex: le service ne répond pas)
+            return StatusCode(503, &quot;Le service Catalogue est indisponible.&quot;);
+        }
+    }
+}
+</div><p id="-dgmax7_87"><span class="emphasis" id="-dgmax7_93">(Assurez-vous de cr&eacute;er un <code class="code" id="-dgmax7_94">OrdersController.cs</code> minimal dans le projet <code class="code" id="-dgmax7_95">OrderService</code> si ce n'est pas d&eacute;j&agrave; fait).</span></p></li></ol><ol class="list _decimal"></ol></section></section><section class="chapter"><h2 id="am-lioration-les-clients-typ-s-typed-clients" data-toc="am-lioration-les-clients-typ-s-typed-clients">Am&eacute;lioration : Les Clients Typ&eacute;s (Typed Clients)</h2><p id="-dgmax7_96">L'approche ci-dessus fonctionne, mais nous pouvons faire mieux. Les &quot;clients typ&eacute;s&quot; sont une fa&ccedil;on plus propre et plus maintenable d'organiser nos appels API. On encapsule toute la logique d'appel &agrave; un service externe dans une classe d&eacute;di&eacute;e.</p><section class="procedure-steps"><h3 id="-dgmax7_97" data-toc="-dgmax7_97">Création d'un client typé pour le CatalogService</h3><ol class="list _decimal" id="-dgmax7_98" type="1"><li class="list__item" id="-dgmax7_99"><p id="-dgmax7_102"><span class="control" id="-dgmax7_105">Cr&eacute;ez une classe pour le client</span> Dans <code class="code" id="-dgmax7_106">OrderService</code>, cr&eacute;ez un dossier <code class="code" id="-dgmax7_107">Clients</code> et un fichier <code class="code" id="-dgmax7_108">CatalogServiceClient.cs</code>.</p><div class="code-block" data-lang="csharp">
+// src/OrderService/Clients/CatalogServiceClient.cs
+namespace OrderService.Clients;
+
+// Un simple DTO pour désérialiser la réponse
+public record ProductDto(int Id, string Name, decimal Price);
+
+public class CatalogServiceClient
+{
+    private readonly HttpClient _httpClient;
+
+    public CatalogServiceClient(HttpClient httpClient)
+    {
+        _httpClient = httpClient;
+    }
+
+    public async Task&lt;ProductDto?&gt; GetProductByIdAsync(int id)
+    {
+        try
+        {
+            // Le chemin relatif est suffisant car l'adresse de base est configurée
+            return await _httpClient.GetFromJsonAsync&lt;ProductDto&gt;($&quot;/api/products/{id}&quot;);
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            // Si l'API retourne 404, on retourne null
+            return null;
+        }
+    }
+}
+</div><aside class="prompt" data-type="tip" data-title="" id="-dgmax7_104"><p>La m&eacute;thode <code class="code" id="-dgmax7_109">GetFromJsonAsync&lt;T&gt;</code> est une extension pratique qui g&egrave;re la requ&ecirc;te `GET` et la d&eacute;s&eacute;rialisation du JSON en une seule ligne.</p></aside></li><li class="list__item" id="-dgmax7_100"><p id="-dgmax7_110"><span class="control" id="-dgmax7_112">Enregistrez le client typ&eacute; dans <code class="code" id="-dgmax7_113">Program.cs</code></span> On configure le client avec son adresse de base.</p><div class="code-block" data-lang="csharp">
+// src/OrderService/Program.cs
+using OrderService.Clients;
+
+// ...
+// Enregistre IHttpClientFactory ET notre client typé
+builder.Services.AddHttpClient&lt;CatalogServiceClient&gt;(client =&gt;
+{
+    client.BaseAddress = new Uri(&quot;http://localhost:5001&quot;);
+});
+// ...
+</div></li><li class="list__item" id="-dgmax7_101"><p id="-dgmax7_114"><span class="control" id="-dgmax7_116">Injectez et utilisez le client typ&eacute; dans le Controller</span> C'est beaucoup plus propre !</p><div class="code-block" data-lang="csharp">
+// src/OrderService/Controllers/OrdersController.cs
+using OrderService.Clients;
+
+// ...
+public class OrdersController : ControllerBase
+{
+    private readonly CatalogServiceClient _catalogServiceClient;
+
+    public OrdersController(CatalogServiceClient catalogServiceClient)
+    {
+        _catalogServiceClient = catalogServiceClient;
+    }
+
+    [HttpPost]
+    public async Task&lt;IActionResult&gt; CreateOrder()
+    {
+        var productId = 1;
+        var product = await _catalogServiceClient.GetProductByIdAsync(productId);
+
+        if (product == null)
+        {
+            return BadRequest(&quot;Le produit n'existe pas.&quot;);
+        }
+
+        Console.WriteLine($&quot;Produit trouvé : {product.Name}&quot;);
+        return Ok(&quot;Commande créée (simulation).&quot;);
+    }
+}
+</div></li></ol><ol class="list _decimal"></ol></section></section><section class="chapter"><h2 id="exercice-13-v-rifier-le-stock-du-produit" data-toc="exercice-13-v-rifier-le-stock-du-produit">Exercice 13 : V&eacute;rifier le stock du produit</h2><p id="-dgmax7_117"><span class="control" id="-dgmax7_120">Votre t&acirc;che :</span></p><ol class="list _decimal" id="-dgmax7_118" type="1"><li class="list__item" id="-dgmax7_121"><p id="-dgmax7_124">Le DTO <code class="code" id="-dgmax7_125">ProductDto</code> dans <code class="code" id="-dgmax7_126">OrderService</code> est incomplet. Modifiez-le pour qu'il inclue &eacute;galement la propri&eacute;t&eacute; <code class="code" id="-dgmax7_127">Stock</code> ( de type <code class="code" id="-dgmax7_128">int</code>), afin de correspondre au mod&egrave;le retourn&eacute; par le <code class="code" id="-dgmax7_129">CatalogService</code>.</p></li><li class="list__item" id="-dgmax7_122"><p id="-dgmax7_130">Modifiez la m&eacute;thode <code class="code" id="-dgmax7_132">CreateOrder</code> dans <code class="code" id="-dgmax7_133">OrdersController</code> pour qu'elle v&eacute;rifie si le stock du produit est sup&eacute;rieur &agrave; z&eacute;ro.</p><ul class="list _bullet" id="-dgmax7_131"><li class="list__item" id="-dgmax7_134"><p id="-dgmax7_137">Si <code class="code" id="-dgmax7_138">product</code> est <code class="code" id="-dgmax7_139">null</code>, retournez <code class="code" id="-dgmax7_140">BadRequest(&quot;Produit non trouv&eacute;.&quot;)</code>.</p></li><li class="list__item" id="-dgmax7_135"><p id="-dgmax7_141">Si <code class="code" id="-dgmax7_142">product.Stock &lt;= 0</code>, retournez <code class="code" id="-dgmax7_143">BadRequest(&quot;Produit en rupture de stock.&quot;)</code>.</p></li><li class="list__item" id="-dgmax7_136"><p id="-dgmax7_144">Sinon, retournez <code class="code" id="-dgmax7_145">Ok(&quot;Commande cr&eacute;&eacute;e.&quot;)</code>.</p></li></ul></li><li class="list__item" id="-dgmax7_123"><p id="-dgmax7_146">Testez votre logique en ayant le <code class="code" id="-dgmax7_148">CatalogService</code> et le <code class="code" id="-dgmax7_149">OrderService</code> qui tournent en m&ecirc;me temps.</p><ul class="list _bullet" id="-dgmax7_147"><li class="list__item" id="-dgmax7_150"><p id="-dgmax7_151">Modifiez le stock d'un produit dans la base de donn&eacute;es de <code class="code" id="-dgmax7_152">CatalogService</code> (vous pouvez le faire manuellement avec un outil pour SQLite) pour qu'il soit &agrave; 0, et v&eacute;rifiez que la cr&eacute;ation de la commande &eacute;choue avec le bon message.</p></li></ul></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-13" data-toc="correction-exercice-13">Correction exercice 13</h3></div><div class="collapse__content"><ol class="list _decimal" id="-dgmax7_153" type="1"><li class="list__item" id="-dgmax7_154"><p id="-dgmax7_157"><span class="control" id="-dgmax7_159">Mise &agrave; jour du DTO</span></p><div class="code-block" data-lang="csharp">
+// src/OrderService/Clients/CatalogServiceClient.cs
+public record ProductDto(int Id, string Name, decimal Price, int Stock);
+</div></li><li class="list__item" id="-dgmax7_155"><p id="-dgmax7_160"><span class="control" id="-dgmax7_162">Mise &agrave; jour du Controller</span></p><div class="code-block" data-lang="csharp">
+// src/OrderService/Controllers/OrdersController.cs
+[HttpPost]
+public async Task&lt;IActionResult&gt; CreateOrder()
+{
+    var productId = 1; // Produit à tester
+    var product = await _catalogServiceClient.GetProductByIdAsync(productId);
+
+    if (product == null)
+    {
+        return BadRequest(&quot;Produit non trouvé.&quot;);
+    }
+
+    if (product.Stock &lt;= 0)
+    {
+        return BadRequest(&quot;Produit en rupture de stock.&quot;);
+    }
+
+    Console.WriteLine($&quot;Produit '{product.Name}' disponible avec {product.Stock} en stock.&quot;);
+    return Ok(&quot;Commande créée.&quot;);
+}
+</div></li><li class="list__item" id="-dgmax7_156"><p id="-dgmax7_163"><span class="control" id="-dgmax7_164">Test</span> Apr&egrave;s avoir mis &agrave; jour le stock du produit avec l'ID 1 &agrave; 0 dans le fichier <code class="code" id="-dgmax7_165">catalog.db</code>, un appel <code class="code" id="-dgmax7_166">POST</code> &agrave; <code class="code" id="-dgmax7_167">http://localhost:5002/api/orders</code> doit retourner une r&eacute;ponse <code class="code" id="-dgmax7_168">400 Bad Request</code> avec le corps de texte &quot;Produit en rupture de stock.&quot;.</p></li></ol></div></div></section></section><section class="chapter"><h2 id="conclusion-de-ce-chapitre" data-toc="conclusion-de-ce-chapitre">Conclusion de ce chapitre</h2><p id="-dgmax7_169">Vous savez maintenant comment effectuer des appels HTTP inter-services de mani&egrave;re propre, robuste et maintenable en utilisant <code class="code" id="-dgmax7_171">IHttpClientFactory</code> et les clients typ&eacute;s. C'est une base saine pour la communication synchrone.</p><p id="-dgmax7_170">Cependant, nous avons un talon d'Achille : que se passe-t-il si le <code class="code" id="-dgmax7_172">CatalogService</code> est en panne, m&ecirc;me pour quelques secondes ? Notre <code class="code" id="-dgmax7_173">OrderService</code> &eacute;chouera imm&eacute;diatement. Nous n'avons aucune tol&eacute;rance aux pannes. Dans le prochain chapitre, nous allons blinder cette communication en utilisant Polly pour la rendre r&eacute;siliente.</p></section><div class="last-modified">04 septembre 2025</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="004-00-module-4-interservices-communication.html" class="navigation-links__prev">Module 4 : Communication Inter-Services et R&eacute;silience</a><a href="004-02-polly.html" class="navigation-links__next">R&eacute;silience des Communications avec Polly</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.js"></script></body></html>

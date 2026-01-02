@@ -1,0 +1,161 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-01-02T16:43:36.054233"><title>TP 4 : `OrderService` Appelle `CatalogService` avec R&eacute;silience | dotNET microservices</title><script type="application/json" id="virtual-toc-data">[{"id":"objectifs-du-tp","level":0,"title":"Objectifs du TP","anchor":"#objectifs-du-tp"},{"id":"pr-requis","level":0,"title":"Prérequis","anchor":"#pr-requis"},{"id":"tape-1-pr-paration-de-orderservice","level":0,"title":"Étape 1 : Préparation de OrderService","anchor":"#tape-1-pr-paration-de-orderservice"},{"id":"tape-2-impl-menter-la-logique-d-appel","level":0,"title":"Étape 2 : Implémenter la Logique d\u0027Appel","anchor":"#tape-2-impl-menter-la-logique-d-appel"},{"id":"tape-3-ajouter-les-politiques-de-r-silience-avec-polly","level":0,"title":"Étape 3 : Ajouter les Politiques de Résilience avec Polly","anchor":"#tape-3-ajouter-les-politiques-de-r-silience-avec-polly"},{"id":"tape-4-tester-la-r-silience","level":0,"title":"Étape 4 : Tester la Résilience","anchor":"#tape-4-tester-la-r-silience"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="TP 4 : `OrderService` Appelle `CatalogService` avec R&eacute;silience | dotNET microservices"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="dotNET microservices Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/004-03-tp-4.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="TP 4 : `OrderService` Appelle `CatalogService` avec R&eacute;silience | dotNET microservices"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/004-03-tp-4.html#webpage",
+    "url": "writerside-documentation/004-03-tp-4.html",
+    "name": "TP 4 : `OrderService` Appelle `CatalogService` avec R&eacute;silience | dotNET microservices",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "dotNET microservices Help"
+}</script><!-- End Schema.org --></head><body data-id="004-03-TP-4" data-main-title="TP 4 : `OrderService` Appelle `CatalogService` avec Résilience" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="004-00-module-4-interservices-communication.md|Module 4 : Communication Inter-Services et Résilience"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>dotNET microservices  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="004-03-TP-4" id="004-03-TP-4.md">TP 4 : `OrderService` Appelle `CatalogService` avec Résilience</h1><p id="-tsxumc_3">Dans ce TP, nous allons enfin faire collaborer nos deux principaux services de mani&egrave;re robuste. Le <code class="code" id="-tsxumc_12">OrderService</code> devra, au moment de cr&eacute;er une commande, appeler le <code class="code" id="-tsxumc_13">CatalogService</code> pour valider que les produits existent et que le stock est suffisant. Nous mettrons en &oelig;uvre cette communication en utilisant un client typ&eacute; et nous la blindrons contre les pannes temporaires gr&acirc;ce aux politiques de r&eacute;silience de Polly.</p><section class="chapter"><h2 id="objectifs-du-tp" data-toc="objectifs-du-tp">Objectifs du TP</h2><ul class="list _bullet" id="-tsxumc_14"><li class="list__item" id="-tsxumc_15"><p id="-tsxumc_20">Mettre en place un client typ&eacute; <code class="code" id="-tsxumc_21">HttpClient</code> dans <code class="code" id="-tsxumc_22">OrderService</code> pour communiquer avec <code class="code" id="-tsxumc_23">CatalogService</code>.</p></li><li class="list__item" id="-tsxumc_16"><p id="-tsxumc_24">Modifier le processus de cr&eacute;ation de commande pour qu'il v&eacute;rifie l'existence et le stock des produits via un appel API.</p></li><li class="list__item" id="-tsxumc_17"><p id="-tsxumc_25">Impl&eacute;menter une politique de <span class="control" id="-tsxumc_26">Retry</span> pour g&eacute;rer les pannes de r&eacute;seau de courte dur&eacute;e.</p></li><li class="list__item" id="-tsxumc_18"><p id="-tsxumc_27">Impl&eacute;menter une politique de <span class="control" id="-tsxumc_28">Circuit Breaker</span> pour &eacute;viter de surcharger un <code class="code" id="-tsxumc_29">CatalogService</code> d&eacute;faillant.</p></li><li class="list__item" id="-tsxumc_19"><p id="-tsxumc_30">Tester le comportement r&eacute;silient en simulant une panne du <code class="code" id="-tsxumc_31">CatalogService</code>.</p></li></ul></section><section class="chapter"><h2 id="pr-requis" data-toc="pr-requis">Pr&eacute;requis</h2><ul class="list _bullet" id="-tsxumc_32"><li class="list__item" id="-tsxumc_34"><p id="-tsxumc_37">La solution avec <code class="code" id="-tsxumc_38">CatalogService</code> et <code class="code" id="-tsxumc_39">OrderService</code> fonctionnels.</p></li><li class="list__item" id="-tsxumc_35"><p id="-tsxumc_40"><code class="code" id="-tsxumc_41">CatalogService</code> doit &ecirc;tre connect&eacute; &agrave; sa base de donn&eacute;es (TP 3).</p></li><li class="list__item" id="-tsxumc_36"><p id="-tsxumc_42">Postman ou un outil similaire pour tester l'endpoint de <code class="code" id="-tsxumc_43">OrderService</code>.</p></li></ul></section><section class="chapter"><h2 id="tape-1-pr-paration-de-orderservice" data-toc="tape-1-pr-paration-de-orderservice">&Eacute;tape 1 : Pr&eacute;paration de <code class="code" id="-tsxumc_47">OrderService</code></h2><p id="-tsxumc_45">Nous allons commencer par cr&eacute;er la structure n&eacute;cessaire dans <code class="code" id="-tsxumc_48">OrderService</code> pour passer une commande et appeler le service externe.</p><section class="procedure-steps"><h3 id="-tsxumc_46" data-toc="-tsxumc_46">Configuration de base de l'OrderService</h3><ol class="list _decimal" id="-tsxumc_49" type="1"><li class="list__item" id="-tsxumc_50"><p id="-tsxumc_52"><span class="control" id="-tsxumc_54">Cr&eacute;ez les DTOs et le Controller</span> Dans le projet <code class="code" id="-tsxumc_55">OrderService</code>, cr&eacute;ez les fichiers suivants :</p><ul class="list _bullet" id="-tsxumc_53"><li class="list__item" id="-tsxumc_56"><p id="-tsxumc_59">Un dossier <code class="code" id="-tsxumc_61">Dtos</code> avec <code class="code" id="-tsxumc_62">CreateOrderRequest.cs</code>:</p><div class="code-block" data-lang="csharp">
+// src/OrderService/Dtos/CreateOrderRequest.cs
+namespace OrderService.Dtos;
+
+public record OrderItemDto(int ProductId, int Quantity);
+public record CreateOrderRequest(Guid CustomerId, List&lt;OrderItemDto&gt; Items);
+</div></li><li class="list__item" id="-tsxumc_57"><p id="-tsxumc_63">Un dossier <code class="code" id="-tsxumc_65">Controllers</code> avec <code class="code" id="-tsxumc_66">OrdersController.cs</code> (pour l'instant vide) :</p><div class="code-block" data-lang="csharp">
+// src/OrderService/Controllers/OrdersController.cs
+using Microsoft.AspNetCore.Mvc;
+using OrderService.Dtos;
+
+namespace OrderService.Controllers;
+
+[ApiController]
+[Route(&quot;api/[controller]&quot;)]
+public class OrdersController : ControllerBase
+{
+    [HttpPost]
+    public async Task&lt;IActionResult&gt; CreateOrder(CreateOrderRequest request)
+    {
+        // La logique viendra ici
+        return Ok(&quot;Commande reçue. Traitement en cours...&quot;);
+    }
+}
+</div></li><li class="list__item" id="-tsxumc_58"><p id="-tsxumc_67">Assurez-vous que <code class="code" id="-tsxumc_68">Program.cs</code> est configur&eacute; pour utiliser les controllers.</p></li></ul></li><li class="list__item" id="-tsxumc_51"><p id="-tsxumc_69"><span class="control" id="-tsxumc_71">Cr&eacute;ez le Client Typ&eacute; pour le <code class="code" id="-tsxumc_74">CatalogService</code></span> Cr&eacute;ez un dossier <code class="code" id="-tsxumc_72">Clients</code> et ajoutez-y <code class="code" id="-tsxumc_73">CatalogServiceClient.cs</code> ainsi que le DTO correspondant.</p><div class="code-block" data-lang="csharp">
+// src/OrderService/Clients/CatalogServiceClient.cs
+namespace OrderService.Clients;
+
+public record ProductDto(int Id, string Name, decimal Price, int Stock);
+
+public class CatalogServiceClient
+{
+    private readonly HttpClient _httpClient;
+
+    public CatalogServiceClient(HttpClient httpClient)
+    {
+        _httpClient = httpClient;
+    }
+
+    public async Task&lt;ProductDto?&gt; GetProductByIdAsync(int id)
+    {
+        try
+        {
+            // Utilise la route définie dans CatalogService, sans le préfixe de version pour l'instant
+            return await _httpClient.GetFromJsonAsync&lt;ProductDto&gt;($&quot;/api/products/{id}&quot;);
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+    }
+}
+</div></li></ol><ol class="list _decimal"></ol></section></section><section class="chapter"><h2 id="tape-2-impl-menter-la-logique-d-appel" data-toc="tape-2-impl-menter-la-logique-d-appel">&Eacute;tape 2 : Impl&eacute;menter la Logique d'Appel</h2><p id="-tsxumc_75">Maintenant, modifions le <code class="code" id="-tsxumc_77">OrdersController</code> pour qu'il utilise notre client typ&eacute; pour valider les produits de la commande.</p><section class="procedure-steps"><h3 id="-tsxumc_76" data-toc="-tsxumc_76">Intégration du client dans le controller</h3><ol class="list _decimal" id="-tsxumc_78" type="1"><li class="list__item" id="-tsxumc_79"><p id="-tsxumc_81"><span class="control" id="-tsxumc_83">Injectez le <code class="code" id="-tsxumc_85">CatalogServiceClient</code></span> Modifiez le <code class="code" id="-tsxumc_84">OrdersController</code> pour recevoir le client via son constructeur.</p><div class="code-block" data-lang="csharp">
+// Dans OrdersController.cs
+private readonly CatalogServiceClient _catalogServiceClient;
+
+public OrdersController(CatalogServiceClient catalogServiceClient)
+{
+    _catalogServiceClient = catalogServiceClient;
+}
+</div></li><li class="list__item" id="-tsxumc_80"><p id="-tsxumc_86"><span class="control" id="-tsxumc_88">Modifiez la m&eacute;thode <code class="code" id="-tsxumc_90">CreateOrder</code></span> Impl&eacute;mentez la logique de v&eacute;rification. Pour chaque article de la commande, nous allons appeler le <code class="code" id="-tsxumc_89">CatalogService</code>.</p><div class="code-block" data-lang="csharp">
+// Dans la méthode CreateOrder de OrdersController.cs
+[HttpPost]
+public async Task&lt;IActionResult&gt; CreateOrder(CreateOrderRequest request)
+{
+    if (request.Items == null || !request.Items.Any())
+    {
+        return BadRequest(&quot;La commande doit contenir au moins un article.&quot;);
+    }
+
+    foreach (var item in request.Items)
+    {
+        // Appel au service catalogue pour chaque produit
+        var product = await _catalogServiceClient.GetProductByIdAsync(item.ProductId);
+
+        if (product == null)
+        {
+            return BadRequest($&quot;Le produit avec l'ID {item.ProductId} n'existe pas.&quot;);
+        }
+
+        if (product.Stock &lt; item.Quantity)
+        {
+            return BadRequest($&quot;Stock insuffisant pour le produit '{product.Name}'.&quot;);
+        }
+    }
+
+    // Si tout est valide, on simule la création de la commande
+    // (Dans un vrai projet, on sauvegarderait en base de données ici)
+    var orderId = Guid.NewGuid();
+    Console.WriteLine($&quot;Commande {orderId} créée avec succès.&quot;);
+
+    return Ok(new { OrderId = orderId });
+}
+</div></li></ol><ol class="list _decimal"></ol></section></section><section class="chapter"><h2 id="tape-3-ajouter-les-politiques-de-r-silience-avec-polly" data-toc="tape-3-ajouter-les-politiques-de-r-silience-avec-polly">&Eacute;tape 3 : Ajouter les Politiques de R&eacute;silience avec Polly</h2><p id="-tsxumc_91">C'est le moment de rendre notre communication robuste. Nous allons configurer Polly dans le <code class="code" id="-tsxumc_93">Program.cs</code> de <code class="code" id="-tsxumc_94">OrderService</code>.</p><section class="procedure-steps"><h3 id="-tsxumc_92" data-toc="-tsxumc_92">Configuration de Polly</h3><ol class="list _decimal" id="-tsxumc_95" type="1"><li class="list__item" id="-tsxumc_96"><p id="-tsxumc_98"><span class="control" id="-tsxumc_100">Installez le paquet Polly</span></p><div class="code-block" data-lang="bash">
+dotnet add package Microsoft.Extensions.Http.Polly
+</div></li><li class="list__item" id="-tsxumc_97"><p id="-tsxumc_101"><span class="control" id="-tsxumc_103">Configurez les politiques dans <code class="code" id="-tsxumc_105">Program.cs</code></span> Ajoutez la configuration <code class="code" id="-tsxumc_104">HttpClient</code> avec les politiques de Retry et de Circuit Breaker.</p><div class="code-block" data-lang="csharp">
+// src/OrderService/Program.cs
+using OrderService.Clients;
+using Polly;
+using Polly.Extensions.Http;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// ... services
+
+var retryPolicy = HttpPolicyExtensions
+    .HandleTransientHttpError() // Gère les erreurs réseau, 5xx, 408
+    .WaitAndRetryAsync(3, retryAttempt =&gt; 
+        TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)), // 1s, 2s, 4s
+        onRetry: (outcome, timespan, retryAttempt, context) =&gt; 
+        {
+            Console.WriteLine($&quot;Tentative {retryAttempt} échouée... Attente de {timespan.TotalSeconds}s avant la prochaine tentative.&quot;);
+        });
+
+var circuitBreakerPolicy = HttpPolicyExtensions
+    .HandleTransientHttpError()
+    .CircuitBreakerAsync(
+        handledEventsAllowedBeforeBreaking: 3, // Ouvre après 3 échecs consécutifs
+        durationOfBreak: TimeSpan.FromSeconds(30), // Reste ouvert 30s
+        onBreak: (outcome, breakDelay) =&gt; 
+        {
+            Console.WriteLine(&quot;Le circuit est ouvert ! Arrêt des appels pour 30s.&quot;);
+        },
+        onReset: () =&gt; Console.WriteLine(&quot;Le circuit est refermé. Les appels sont à nouveau autorisés.&quot;)
+    );
+
+// On combine les deux politiques. La politique la plus à droite (la dernière ajoutée) est exécutée en premier.
+var combinedPolicy = Policy.WrapAsync(retryPolicy, circuitBreakerPolicy);
+
+builder.Services.AddHttpClient&lt;CatalogServiceClient&gt;(client =&gt;
+{
+    // Dans une vraie application, cette URL viendrait de la configuration
+    client.BaseAddress = new Uri(&quot;http://localhost:5001&quot;);
+})
+.AddPolicyHandler(combinedPolicy);
+
+// ... app
+</div></li></ol><ol class="list _decimal"></ol></section></section><section class="chapter"><h2 id="tape-4-tester-la-r-silience" data-toc="tape-4-tester-la-r-silience">&Eacute;tape 4 : Tester la R&eacute;silience</h2><ol class="list _decimal" id="-tsxumc_106" type="1"><li class="list__item" id="-tsxumc_109"><p id="-tsxumc_113"><span class="control" id="-tsxumc_114">Lancement des services :</span> Lancez <code class="code" id="-tsxumc_115">CatalogService</code> et <code class="code" id="-tsxumc_116">OrderService</code> en m&ecirc;me temps.</p></li><li class="list__item" id="-tsxumc_110"><p id="-tsxumc_117"><span class="control" id="-tsxumc_119">Test du cas nominal :</span> Envoyez une requ&ecirc;te <code class="code" id="-tsxumc_120">POST</code> valide &agrave; <code class="code" id="-tsxumc_121">http://localhost:5002/api/orders</code> avec Postman.</p><ul class="list _bullet" id="-tsxumc_118"><li class="list__item" id="-tsxumc_122"><p id="-tsxumc_124">Corps de la requ&ecirc;te :</p><div class="code-block" data-lang="json">
+{
+  &quot;customerId&quot;: &quot;d2a3e8f4-7b1c-4d9e-a8f2-3c5d6b7e8a9f&quot;,
+  &quot;items&quot;: [
+    { &quot;productId&quot;: 1, &quot;quantity&quot;: 1 },
+    { &quot;productId&quot;: 2, &quot;quantity&quot;: 2 }
+  ]
+}
+</div></li><li class="list__item" id="-tsxumc_123"><p id="-tsxumc_126">La requ&ecirc;te doit r&eacute;ussir et retourner un ID de commande.</p></li></ul></li><li class="list__item" id="-tsxumc_111"><p id="-tsxumc_127"><span class="control" id="-tsxumc_129">Test du Retry :</span></p><ul class="list _bullet" id="-tsxumc_128"><li class="list__item" id="-tsxumc_130"><p id="-tsxumc_135"><span class="control" id="-tsxumc_136">Arr&ecirc;tez le <code class="code" id="-tsxumc_137">CatalogService</code></span>.</p></li><li class="list__item" id="-tsxumc_131"><p id="-tsxumc_138">Renvoyez la m&ecirc;me requ&ecirc;te.</p></li><li class="list__item" id="-tsxumc_132"><p id="-tsxumc_139">Observez la console de <code class="code" id="-tsxumc_140">OrderService</code>. Vous devriez voir les messages &quot;Tentative X &eacute;chou&eacute;e...&quot; s'afficher. La r&eacute;ponse &agrave; votre requ&ecirc;te Postman sera en attente pendant plusieurs secondes.</p></li><li class="list__item" id="-tsxumc_133"><p id="-tsxumc_141">Pendant que les tentatives sont en cours, <span class="control" id="-tsxumc_142">red&eacute;marrez le <code class="code" id="-tsxumc_143">CatalogService</code></span>.</p></li><li class="list__item" id="-tsxumc_134"><p id="-tsxumc_144">La requ&ecirc;te devrait finalement r&eacute;ussir !</p></li></ul></li><li class="list__item" id="-tsxumc_112"><p id="-tsxumc_145"><span class="control" id="-tsxumc_147">Test du Circuit Breaker :</span></p><ul class="list _bullet" id="-tsxumc_146"><li class="list__item" id="-tsxumc_148"><p id="-tsxumc_154"><span class="control" id="-tsxumc_155">Arr&ecirc;tez le <code class="code" id="-tsxumc_156">CatalogService</code></span> et laissez-le arr&ecirc;t&eacute;.</p></li><li class="list__item" id="-tsxumc_149"><p id="-tsxumc_157">Envoyez la m&ecirc;me requ&ecirc;te <span class="control" id="-tsxumc_158">trois fois de suite</span>. Les trois requ&ecirc;tes vont prendre du temps (&agrave; cause du Retry) et &eacute;chouer.</p></li><li class="list__item" id="-tsxumc_150"><p id="-tsxumc_159">Observez la console : apr&egrave;s le troisi&egrave;me &eacute;chec, vous devriez voir le message &quot;Le circuit est ouvert !&quot;.</p></li><li class="list__item" id="-tsxumc_151"><p id="-tsxumc_160">Envoyez une <span class="control" id="-tsxumc_161">quatri&egrave;me requ&ecirc;te</span>. Cette fois, la r&eacute;ponse d'erreur devrait &ecirc;tre <span class="control" id="-tsxumc_162">instantan&eacute;e</span>. Le circuit breaker a bloqu&eacute; l'appel avant m&ecirc;me qu'il ne parte.</p></li><li class="list__item" id="-tsxumc_152"><p id="-tsxumc_163">Attendez 30 secondes.</p></li><li class="list__item" id="-tsxumc_153"><p id="-tsxumc_164">Renvoyez une requ&ecirc;te. Elle va de nouveau prendre du temps (&eacute;tat Half-Open puis Retry), mais cela prouve que le circuit a essay&eacute; de se refermer.</p></li></ul></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-du-tp-4" data-toc="correction-du-tp-4">Correction du TP 4</h3></div><div class="collapse__content"><p id="-tsxumc_165">Le code final des diff&eacute;rents fichiers doit correspondre &agrave; celui fourni dans les &eacute;tapes de l'&eacute;nonc&eacute;.</p><p id="-tsxumc_166"><span class="control" id="-tsxumc_171">Points cl&eacute;s de la r&eacute;ussite du TP :</span></p><ul class="list _bullet" id="-tsxumc_167"><li class="list__item" id="-tsxumc_172"><p id="-tsxumc_176">Le <code class="code" id="-tsxumc_177">OrdersController</code> appelle bien le <code class="code" id="-tsxumc_178">CatalogServiceClient</code> pour chaque article.</p></li><li class="list__item" id="-tsxumc_173"><p id="-tsxumc_179">Les paquets NuGet corrects (<code class="code" id="-tsxumc_180">Microsoft.Extensions.Http.Polly</code>) sont install&eacute;s dans <code class="code" id="-tsxumc_181">OrderService</code>.</p></li><li class="list__item" id="-tsxumc_174"><p id="-tsxumc_182">Le <code class="code" id="-tsxumc_183">Program.cs</code> de <code class="code" id="-tsxumc_184">OrderService</code> contient la configuration du <code class="code" id="-tsxumc_185">HttpClient</code> avec les politiques de Retry et de Circuit Breaker combin&eacute;es.</p></li><li class="list__item" id="-tsxumc_175"><p id="-tsxumc_186">Les tests manuels produisent les comportements d&eacute;crits :</p><ul class="list _bullet" id="-tsxumc_187"><li class="list__item" id="-tsxumc_188"><p id="-tsxumc_190">Le Retry est visible par l'attente et les messages dans la console.</p></li><li class="list__item" id="-tsxumc_189"><p id="-tsxumc_191">L'ouverture du Circuit Breaker est visible par les messages dans la console et par une r&eacute;ponse d'erreur instantan&eacute;e apr&egrave;s plusieurs &eacute;checs.</p></li></ul></li></ul><p id="-tsxumc_168"><span class="control" id="-tsxumc_192">Diagramme de s&eacute;quence avec Circuit Breaker ouvert</span></p><style>.theme-dark .plantuml > svg {filter: hue-rotate(180deg) invert(0.9);}div.plantuml {overflow-x: auto;}</style><div class="plantuml"><?xml version="1.0" encoding="us-ascii" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="327px" preserveAspectRatio="none" style="width:653px;height:327px;background:#FFFFFF;" version="1.1" viewBox="0 0 653 327" width="653px" zoomAndPan="magnify"><defs/><g><rect fill="#FFFFFF" height="86.9316" style="stroke:#181818;stroke-width:1.0;" width="10" x="85.5" y="119.5977"/><rect fill="#FFFFFF" height="86.9316" style="stroke:#181818;stroke-width:1.0;" width="10" x="274.5" y="119.5977"/><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="90" x2="90" y1="52.9766" y2="275.1504"/><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="279" x2="279" y1="52.9766" y2="275.1504"/><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="442" x2="442" y1="52.9766" y2="275.1504"/><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="587" x2="587" y1="52.9766" y2="275.1504"/><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="131" x="25" y="21.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="117" x="32" y="42.0234">OrdersController</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="131" x="25" y="274.1504"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="117" x="32" y="294.6855">OrdersController</text><rect fill="#E3E3E3" height="46.9766" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="125" x="217" y="5"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="75" x="242" y="25.5352">Polly Policy</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="111" x="224" y="42.0234">(Circuit Breaker)</text><rect fill="#E3E3E3" height="46.9766" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="125" x="217" y="274.1504"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="75" x="242" y="294.6855">Polly Policy</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="111" x="224" y="311.1738">(Circuit Breaker)</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="155" x="365" y="21.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="141" x="372" y="42.0234">CatalogServiceClient</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="155" x="365" y="274.1504"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="141" x="372" y="294.6855">CatalogServiceClient</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="115" x="530" y="21.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="101" x="537" y="42.0234">CatalogService</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="115" x="530" y="274.1504"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="101" x="537" y="294.6855">CatalogService</text><rect fill="#FFFFFF" height="86.9316" style="stroke:#181818;stroke-width:1.0;" width="10" x="85.5" y="119.5977"/><rect fill="#FFFFFF" height="86.9316" style="stroke:#181818;stroke-width:1.0;" width="10" x="274.5" y="119.5977"/><path d="M31,67.9766 L31,92.9766 L646,92.9766 L646,77.9766 L636,67.9766 L31,67.9766 " fill="#FAFAFA" style="stroke:#181818;stroke-width:0.5;"/><path d="M636,67.9766 L636,77.9766 L646,77.9766 L636,67.9766 " fill="#FAFAFA" style="stroke:#181818;stroke-width:0.5;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="181" x="243.5" y="85.5449">Le Circuit Breaker est ouvert.</text><polygon fill="#181818" points="262.5,115.5977,272.5,119.5977,262.5,123.5977,266.5,119.5977" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;" x1="95.5" x2="268.5" y1="119.5977" y2="119.5977"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="127" x="102.5" y="114.8555">Appel via HttpClient</text><line style="stroke:#181818;stroke-width:1.0;" x1="284.5" x2="326.5" y1="148.9082" y2="148.9082"/><line style="stroke:#181818;stroke-width:1.0;" x1="326.5" x2="326.5" y1="148.9082" y2="161.9082"/><line style="stroke:#181818;stroke-width:1.0;" x1="285.5" x2="326.5" y1="161.9082" y2="161.9082"/><polygon fill="#181818" points="295.5,157.9082,285.5,161.9082,295.5,165.9082,291.5,161.9082" style="stroke:#181818;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="139" x="291.5" y="144.166">V&#233;rifie l'&#233;tat du circuit</text><path d="M442,136.0977 L442,161.0977 L591,161.0977 L591,146.0977 L581,136.0977 L442,136.0977 " fill="#FAFAFA" style="stroke:#181818;stroke-width:0.5;"/><path d="M581,136.0977 L581,146.0977 L591,146.0977 L581,136.0977 " fill="#FAFAFA" style="stroke:#181818;stroke-width:0.5;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="128" x="448" y="153.666">Le circuit est "Open"</text><line style="stroke:#181818;stroke-width:2.0;" x1="97.5" x2="107.5" y1="201.5293" y2="211.5293"/><line style="stroke:#181818;stroke-width:2.0;" x1="97.5" x2="107.5" y1="211.5293" y2="201.5293"/><line style="stroke:#181818;stroke-width:1.0;stroke-dasharray:2.0,2.0;" x1="102.5" x2="278.5" y1="206.5293" y2="206.5293"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="99" x="107.5" y="186.4766">&#201;chec imm&#233;diat</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="155" x="107.5" y="201.7871">(BrokenCircuitException)</text><path d="M5,219.5293 L5,259.5293 L177,259.5293 L177,229.5293 L167,219.5293 L5,219.5293 " fill="#FAFAFA" style="stroke:#181818;stroke-width:0.5;"/><path d="M167,219.5293 L167,229.5293 L177,229.5293 L167,219.5293 " fill="#FAFAFA" style="stroke:#181818;stroke-width:0.5;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="151" x="11" y="237.0977">L'appel &#224; CatalogService</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="136" x="11" y="252.4082">n'a m&#234;me pas eu lieu.</text><!--SRC=[VP51QiCm44NtEiNWZHjeSe0k2eqfT5688T1LDeCyJOR8aXYFJNA4tgBRz1g-M6KxBN4NtGWq-lFc_r5pP1zHi8Ow-60F4ce2bPQCIMLbon6zGhQHYgGfWbS9pf5aW0qKAcukAzFZ6TB9zhppTmMBRLbXBOH7aiNOLSvR2bHqORybwTXIuPYyJlJ_T9DYQumFIX0waj7DVQh10xmI_1aDr2Y4DkbqPSmWXUKZb4dx52Cvw1ZXHJLEymrQvGuJUOpuUokDAN_wtlgBy3iJkBo_A2fKBTXfw6HAU7_GqSkrF7h8Df5yDc2Mfv6UKFs7FP05hkl-KZ5gsjnQmf7yDSJpoL9K3dvXAherCmy_1CznZDD_mdnVE-zpXBh_IjyRq-geXPIqNTq21yOt]--></g></svg></div><p id="-tsxumc_170">F&eacute;licitations ! Vous avez non seulement connect&eacute; deux services, mais vous l'avez fait d'une mani&egrave;re qui les rend capables de survivre aux turbulences inh&eacute;rentes &agrave; un syst&egrave;me distribu&eacute;. C'est une comp&eacute;tence cruciale pour construire des applications fiables.</p></div></div></section></section><div class="last-modified">04 septembre 2025</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="004-02-polly.html" class="navigation-links__prev">R&eacute;silience des Communications avec Polly</a><a href="004-04-conclusion.html" class="navigation-links__next">Module 4 : Conclusion</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.js"></script></body></html>

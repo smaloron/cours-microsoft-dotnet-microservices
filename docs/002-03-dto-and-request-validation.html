@@ -1,0 +1,143 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-01-02T16:43:35.990742"><title>Validation des Requ&ecirc;tes et des DTOs | dotNET microservices</title><script type="application/json" id="virtual-toc-data">[{"id":"l-analogie-du-formulaire-administratif","level":0,"title":"L\u0027analogie du formulaire administratif","anchor":"#l-analogie-du-formulaire-administratif"},{"id":"pourquoi-valider-les-donn-es-entrantes","level":0,"title":"Pourquoi valider les données entrantes ?","anchor":"#pourquoi-valider-les-donn-es-entrantes"},{"id":"les-dtos-data-transfer-objects","level":0,"title":"Les DTOs : Data Transfer Objects","anchor":"#les-dtos-data-transfer-objects"},{"id":"approche-1-les-data-annotations","level":0,"title":"Approche 1 : Les Data Annotations","anchor":"#approche-1-les-data-annotations"},{"id":"approche-2-fluentvalidation-la-voie-de-la-puissance","level":0,"title":"Approche 2 : FluentValidation - La voie de la puissance","anchor":"#approche-2-fluentvalidation-la-voie-de-la-puissance"},{"id":"exercice-7-valider-la-cr-ation-d-un-produit","level":0,"title":"Exercice 7 : Valider la création d\u0027un produit","anchor":"#exercice-7-valider-la-cr-ation-d-un-produit"},{"id":"conclusion-de-ce-chapitre","level":0,"title":"Conclusion de ce chapitre","anchor":"#conclusion-de-ce-chapitre"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Validation des Requ&ecirc;tes et des DTOs | dotNET microservices"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="dotNET microservices Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/002-03-dto-and-request-validation.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Validation des Requ&ecirc;tes et des DTOs | dotNET microservices"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/002-03-dto-and-request-validation.html#webpage",
+    "url": "writerside-documentation/002-03-dto-and-request-validation.html",
+    "name": "Validation des Requ&ecirc;tes et des DTOs | dotNET microservices",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "dotNET microservices Help"
+}</script><!-- End Schema.org --></head><body data-id="002-03-dto-and-request-validation" data-main-title="Validation des Requêtes et des DTOs" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="02-00-api.md|Module 2 : APIs, Contrats et Validation"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>dotNET microservices  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="002-03-dto-and-request-validation" id="002-03-dto-and-request-validation.md">Validation des Requêtes et des DTOs</h1><p id="f3hjd2_3">Notre API est maintenant expos&eacute;e et document&eacute;e. Un client sait comment nous envoyer des donn&eacute;es pour cr&eacute;er un produit. Mais que se passe-t-il si ce client nous envoie des donn&eacute;es invalides ? Par exemple, un produit sans nom, ou avec un prix n&eacute;gatif ? Si nous ne faisons rien, nous risquons d'enregistrer des donn&eacute;es incoh&eacute;rentes dans notre base de donn&eacute;es, ce qui peut provoquer des bugs difficiles &agrave; tracer.</p><section class="chapter"><h2 id="l-analogie-du-formulaire-administratif" data-toc="l-analogie-du-formulaire-administratif">L'analogie du formulaire administratif</h2><p id="f3hjd2_11">Imaginez que vous remplissiez un formulaire pour obtenir une carte d'identit&eacute;.</p><ul class="list _bullet" id="f3hjd2_12"><li class="list__item" id="f3hjd2_14"><p id="f3hjd2_17">Certains champs sont <span class="control" id="f3hjd2_18">obligatoires</span>, comme votre nom et votre date de naissance.</p></li><li class="list__item" id="f3hjd2_15"><p id="f3hjd2_19">Certains champs ont des <span class="control" id="f3hjd2_20">formats sp&eacute;cifiques</span>, comme la date de naissance (JJ/MM/AAAA) ou le code postal (5 chiffres).</p></li><li class="list__item" id="f3hjd2_16"><p id="f3hjd2_21">Certains champs ont des <span class="control" id="f3hjd2_22">r&egrave;gles logiques</span>, comme &quot;la date de naissance ne peut pas &ecirc;tre dans le futur&quot;.</p></li></ul><p id="f3hjd2_13">Si vous rendez un formulaire avec des champs manquants ou mal remplis, l'agent administratif (le <span class="control" id="f3hjd2_23">validateur</span>) le rejette imm&eacute;diatement en vous disant exactement ce qui ne va pas. Il ne commence pas le processus de cr&eacute;ation de la carte d'identit&eacute; avec des informations erron&eacute;es. La validation dans une API a exactement le m&ecirc;me r&ocirc;le : rejeter les requ&ecirc;tes incorrectes &agrave; la source.</p></section><section class="chapter"><h2 id="pourquoi-valider-les-donn-es-entrantes" data-toc="pourquoi-valider-les-donn-es-entrantes">Pourquoi valider les donn&eacute;es entrantes ?</h2><p id="f3hjd2_24">C'est un principe de s&eacute;curit&eacute; et de robustesse fondamental, connu sous le nom de &quot;Ne jamais faire confiance &agrave; l'entr&eacute;e utilisateur&quot; (Never trust user input).</p><ul class="list _bullet" id="f3hjd2_25"><li class="list__item" id="f3hjd2_26"><p id="f3hjd2_29"><span class="control" id="f3hjd2_30">Prot&eacute;ger votre domaine m&eacute;tier :</span> Votre logique m&eacute;tier ne devrait jamais avoir &agrave; traiter des donn&eacute;es invalides. Elle doit pouvoir supposer que le nom d'un produit n'est pas vide et que son prix est positif.</p></li><li class="list__item" id="f3hjd2_27"><p id="f3hjd2_31"><span class="control" id="f3hjd2_32">Fournir un feedback clair au client :</span> Au lieu d'une erreur g&eacute;n&eacute;rique <code class="code" id="f3hjd2_33">500 Internal Server Error</code>, une bonne validation retourne une erreur <code class="code" id="f3hjd2_34">400 Bad Request</code> avec un message clair : &quot;Le champ 'Name' ne doit pas &ecirc;tre vide.&quot;</p></li><li class="list__item" id="f3hjd2_28"><p id="f3hjd2_35"><span class="control" id="f3hjd2_36">S&eacute;curit&eacute; :</span> La validation est la premi&egrave;re ligne de d&eacute;fense contre des attaques simples comme l'injection de scripts ou le d&eacute;passement de tampon (buffer overflow).</p></li></ul></section><section class="chapter"><h2 id="les-dtos-data-transfer-objects" data-toc="les-dtos-data-transfer-objects">Les DTOs : Data Transfer Objects</h2><p id="f3hjd2_37">Avant de parler de validation, introduisons un concept cl&eacute; : le DTO. Un DTO est une classe simple dont le seul but est de <span class="control" id="f3hjd2_41">transf&eacute;rer des donn&eacute;es</span> entre les couches de votre application, typiquement entre le client et votre API.</p><p id="f3hjd2_38">On s&eacute;pare nos <span class="control" id="f3hjd2_42">mod&egrave;les de domaine</span> (ceux qui contiennent la logique m&eacute;tier) de nos <span class="control" id="f3hjd2_43">DTOs</span> (ceux qui repr&eacute;sentent les &quot;contrats&quot; de l'API).</p><div class="code-block" data-lang="csharp">
+// Modèle de Domaine (Entity) - pourrait avoir de la logique métier
+public class Product
+{
+    public int Id { get; private set; }
+    public string Name { get; private set; }
+    public decimal Price { get; private set; }
+    // ... potentiellement beaucoup de logique ici
+}
+
+// DTO pour la création d'un produit - simple conteneur de données
+public record CreateProductRequest(string Name, decimal Price);
+</div><p id="f3hjd2_40">On valide le <code class="code" id="f3hjd2_44">CreateProductRequest</code> &agrave; l'entr&eacute;e, et si la validation passe, on l'utilise pour cr&eacute;er une v&eacute;ritable instance de <code class="code" id="f3hjd2_45">Product</code>.</p></section><section class="chapter"><h2 id="approche-1-les-data-annotations" data-toc="approche-1-les-data-annotations">Approche 1 : Les Data Annotations</h2><p id="f3hjd2_46">ASP.NET Core int&egrave;gre un syst&egrave;me de validation simple bas&eacute; sur des attributs, appel&eacute;s Data Annotations.</p><div class="code-block" data-lang="csharp">
+// On a besoin du namespace System.ComponentModel.DataAnnotations
+using System.ComponentModel.DataAnnotations;
+
+public record CreateProductRequest(
+    [Required(ErrorMessage = &quot;Le nom du produit est obligatoire.&quot;)]
+    [StringLength(100, MinimumLength = 3, 
+        ErrorMessage = &quot;Le nom doit contenir entre 3 et 100 caractères.&quot;)]
+    string Name,
+    
+    [Range(0.01, 10000, 
+        ErrorMessage = &quot;Le prix doit être compris entre 0.01 et 10000.&quot;)]
+    decimal Price
+);
+</div><p id="f3hjd2_48">Quand ASP.NET Core re&ccedil;oit une requ&ecirc;te pour un endpoint qui prend un <code class="code" id="f3hjd2_49">CreateProductRequest</code> en param&egrave;tre, il va * <span class="emphasis" id="f3hjd2_50">automatiquement</span>* ex&eacute;cuter ces validations. Si une r&egrave;gle n'est pas respect&eacute;e, il rejette la requ&ecirc;te avec une erreur <code class="code" id="f3hjd2_51">400 Bad Request</code> et un corps de r&eacute;ponse d&eacute;taill&eacute;. C'est magique !</p></section><section class="chapter"><h2 id="approche-2-fluentvalidation-la-voie-de-la-puissance" data-toc="approche-2-fluentvalidation-la-voie-de-la-puissance">Approche 2 : FluentValidation - La voie de la puissance</h2><p id="f3hjd2_52">Les Data Annotations sont pratiques pour des validations simples, mais elles ont des limites :</p><ul class="list _bullet" id="f3hjd2_53"><li class="list__item" id="f3hjd2_58"><p id="f3hjd2_61">Elles &quot;polluent&quot; vos DTOs avec de la logique de validation.</p></li><li class="list__item" id="f3hjd2_59"><p id="f3hjd2_62">Elles ne permettent pas de cr&eacute;er des r&egrave;gles complexes facilement (ex: &quot;le champ B est obligatoire seulement si le champ A a une certaine valeur&quot;).</p></li><li class="list__item" id="f3hjd2_60"><p id="f3hjd2_63">La testabilit&eacute; est moyenne.</p></li></ul><p id="f3hjd2_54"><span class="control" id="f3hjd2_64">FluentValidation</span> est une biblioth&egrave;que .NET extr&ecirc;mement populaire qui r&eacute;sout ces probl&egrave;mes en s&eacute;parant la validation du mod&egrave;le.</p><section class="procedure-steps"><h3 id="f3hjd2_55" data-toc="f3hjd2_55">Intégrer FluentValidation dans le CatalogService</h3><ol class="list _decimal" id="f3hjd2_65" type="1"><li class="list__item" id="f3hjd2_66"><p id="f3hjd2_69"><span class="control" id="f3hjd2_71">Ajoutez les paquets NuGet</span> Dans le terminal du <code class="code" id="f3hjd2_72">CatalogService</code>, installez le paquet principal et celui pour l'int&eacute;gration ASP.NET Core :</p><div class="code-block" data-lang="bash">
+dotnet add package FluentValidation
+dotnet add package FluentValidation.AspNetCore
+</div></li><li class="list__item" id="f3hjd2_67"><p id="f3hjd2_73"><span class="control" id="f3hjd2_76">Cr&eacute;ez une classe de validateur</span> Cr&eacute;ez un dossier <code class="code" id="f3hjd2_77">Validators</code> dans le <code class="code" id="f3hjd2_78">CatalogService</code>, puis un fichier <code class="code" id="f3hjd2_79">CreateProductRequestValidator.cs</code>.</p><div class="code-block" data-lang="csharp">
+// src/CatalogService/Validators/CreateProductRequestValidator.cs
+using FluentValidation;
+
+// Assurez-vous d'avoir un DTO, par exemple dans un dossier Dtos
+// public record CreateProductRequest(string Name, decimal Price);
+
+public class CreateProductRequestValidator : AbstractValidator&lt;CreateProductRequest&gt;
+{
+    public CreateProductRequestValidator()
+    {
+        RuleFor(x =&gt; x.Name)
+            .NotEmpty().WithMessage(&quot;Le nom du produit est obligatoire.&quot;)
+            .Length(3, 100).WithMessage(&quot;Le nom doit contenir entre 3 et 100 caractères.&quot;);
+
+        RuleFor(x =&gt; x.Price)
+            .GreaterThan(0).WithMessage(&quot;Le prix doit être supérieur à 0.&quot;);
+    }
+}
+</div><p id="f3hjd2_75">La syntaxe est &quot;fluide&quot; et tr&egrave;s lisible. Chaque <code class="code" id="f3hjd2_80">RuleFor</code> cible une propri&eacute;t&eacute; du DTO.</p></li><li class="list__item" id="f3hjd2_68"><p id="f3hjd2_81"><span class="control" id="f3hjd2_84">Enregistrez FluentValidation dans <code class="code" id="f3hjd2_85">Program.cs</code></span> Il faut dire &agrave; l'application de trouver et d'utiliser nos validateurs.</p><div class="code-block" data-lang="csharp">
+// src/CatalogService/Program.cs
+using FluentValidation;
+using FluentValidation.AspNetCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// ... autres services
+
+// --- DEBUT AJOUT FLUENTVALIDATION ---
+// Ajoute les services de FluentValidation
+builder.Services.AddValidatorsFromAssemblyContaining&lt;Program&gt;();
+// --- FIN AJOUT FLUENTVALIDATION ---
+
+var app = builder.Build();
+
+// ...
+</div><p id="f3hjd2_83"><code class="code" id="f3hjd2_86">AddValidatorsFromAssemblyContaining&lt;Program&gt;()</code> va scanner tout le projet &agrave; la recherche de classes qui h&eacute;ritent de <code class="code" id="f3hjd2_87">AbstractValidator</code> et les enregistrer automatiquement.</p></li></ol><ol class="list _decimal"></ol></section><p id="f3hjd2_56">C'est tout ! L'int&eacute;gration <code class="code" id="f3hjd2_88">FluentValidation.AspNetCore</code> fait en sorte que ces r&egrave;gles soient ex&eacute;cut&eacute;es automatiquement, de la m&ecirc;me mani&egrave;re que les Data Annotations.</p><aside class="prompt" data-type="tip" data-title="" id="f3hjd2_57"><p>**Pourquoi pr&eacute;f&eacute;rer FluentValidation ?** Pour les microservices, o&ugrave; les contrats d'API sont primordiaux et peuvent devenir complexes, FluentValidation est presque toujours le meilleur choix. Il garde vos DTOs propres, centralise la logique de validation et est beaucoup plus puissant et testable.</p></aside></section><section class="chapter"><h2 id="exercice-7-valider-la-cr-ation-d-un-produit" data-toc="exercice-7-valider-la-cr-ation-d-un-produit">Exercice 7 : Valider la cr&eacute;ation d'un produit</h2><p id="f3hjd2_89"><span class="control" id="f3hjd2_92">Votre t&acirc;che :</span> Dans votre <code class="code" id="f3hjd2_93">CatalogService</code>, vous allez impl&eacute;menter la validation pour la cr&eacute;ation d'un produit.</p><ol class="list _decimal" id="f3hjd2_90" type="1"><li class="list__item" id="f3hjd2_94"><p id="f3hjd2_101">Cr&eacute;ez un DTO <code class="code" id="f3hjd2_102">CreateProductRequest.cs</code> qui contiendra uniquement <code class="code" id="f3hjd2_103">string Name</code> et <code class="code" id="f3hjd2_104">decimal Price</code>.</p></li><li class="list__item" id="f3hjd2_95"><p id="f3hjd2_105">Modifiez votre endpoint de cr&eacute;ation de produit (<code class="code" id="f3hjd2_106">POST /products</code>) pour qu'il accepte ce DTO au lieu du mod&egrave;le <code class="code" id="f3hjd2_107">Product</code> complet.</p></li><li class="list__item" id="f3hjd2_96"><p id="f3hjd2_108">Installez <code class="code" id="f3hjd2_109">FluentValidation</code> et <code class="code" id="f3hjd2_110">FluentValidation.AspNetCore</code>.</p></li><li class="list__item" id="f3hjd2_97"><p id="f3hjd2_111">Cr&eacute;ez un validateur <code class="code" id="f3hjd2_112">CreateProductRequestValidator</code>.</p></li><li class="list__item" id="f3hjd2_98"><p id="f3hjd2_113">Impl&eacute;mentez les r&egrave;gles de validation suivantes pour le <code class="code" id="f3hjd2_115">CreateProductRequest</code>:</p><ul class="list _bullet" id="f3hjd2_114"><li class="list__item" id="f3hjd2_116"><p id="f3hjd2_119">Le <code class="code" id="f3hjd2_120">Name</code> ne doit pas &ecirc;tre vide.</p></li><li class="list__item" id="f3hjd2_117"><p id="f3hjd2_121">Le <code class="code" id="f3hjd2_122">Name</code> doit avoir une longueur maximale de 150 caract&egrave;res.</p></li><li class="list__item" id="f3hjd2_118"><p id="f3hjd2_123">Le <code class="code" id="f3hjd2_124">Price</code> doit &ecirc;tre strictement sup&eacute;rieur &agrave; z&eacute;ro.</p></li></ul></li><li class="list__item" id="f3hjd2_99"><p id="f3hjd2_125">Enregistrez FluentValidation dans <code class="code" id="f3hjd2_126">Program.cs</code>.</p></li><li class="list__item" id="f3hjd2_100"><p id="f3hjd2_127">Testez votre validation avec Postman ou avec l'interface Swagger UI. Essayez d'envoyer une requ&ecirc;te valide, puis une requ&ecirc;te avec un nom vide, et enfin une avec un prix de <code class="code" id="f3hjd2_128">-10</code>. Observez les r&eacute;ponses d'erreur <code class="code" id="f3hjd2_129">400</code>.</p></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-7" data-toc="correction-exercice-7">Correction exercice 7</h3></div><div class="collapse__content"><ol class="list _decimal" id="f3hjd2_130" type="1"><li class="list__item" id="f3hjd2_131"><p id="f3hjd2_137"><span class="control" id="f3hjd2_139">Fichier <code class="code" id="f3hjd2_140">Dtos/CreateProductRequest.cs</code></span></p><div class="code-block" data-lang="csharp">
+namespace CatalogService.Dtos;
+
+public record CreateProductRequest(string Name, decimal Price);
+</div></li><li class="list__item" id="f3hjd2_132"><p id="f3hjd2_141"><span class="control" id="f3hjd2_143">Modification de l'endpoint (exemple avec Controller)</span></p><div class="code-block" data-lang="csharp">
+// Dans ProductsController.cs
+using CatalogService.Dtos;
+
+// ...
+[HttpPost]
+public ActionResult&lt;Product&gt; CreateProduct(CreateProductRequest request)
+{
+    // On &quot;mappe&quot; le DTO vers notre entité interne
+    var newProduct = new Product(
+        _products.Count + 1, 
+        request.Name, 
+        request.Price
+    );
+    _products.Add(newProduct);
+
+    return CreatedAtAction(nameof(GetProductById), 
+        new { id = newProduct.Id }, newProduct);
+}
+</div></li><li class="list__item" id="f3hjd2_133"><p id="f3hjd2_144"><span class="control" id="f3hjd2_146">Installation des paquets</span> (via le terminal)</p><div class="code-block" data-lang="bash">
+dotnet add package FluentValidation
+dotnet add package FluentValidation.AspNetCore
+</div></li><li class="list__item" id="f3hjd2_134"><p id="f3hjd2_147"><span class="control" id="f3hjd2_149">Fichier <code class="code" id="f3hjd2_150">Validators/CreateProductRequestValidator.cs</code></span></p><div class="code-block" data-lang="csharp">
+using CatalogService.Dtos;
+using FluentValidation;
+
+namespace CatalogService.Validators;
+
+public class CreateProductRequestValidator : AbstractValidator&lt;CreateProductRequest&gt;
+{
+    public CreateProductRequestValidator()
+    {
+        RuleFor(x =&gt; x.Name)
+            .NotEmpty()
+            .MaximumLength(150);
+
+        RuleFor(x =&gt; x.Price)
+            .GreaterThan(0);
+    }
+}
+</div></li><li class="list__item" id="f3hjd2_135"><p id="f3hjd2_151"><span class="control" id="f3hjd2_153">Enregistrement dans <code class="code" id="f3hjd2_154">Program.cs</code></span></p><div class="code-block" data-lang="csharp">
+// ...
+using FluentValidation;
+
+builder.Services.AddValidatorsFromAssemblyContaining&lt;Program&gt;();
+
+// ...
+</div></li><li class="list__item" id="f3hjd2_136"><p id="f3hjd2_155"><span class="control" id="f3hjd2_158">Test</span> En utilisant Swagger UI, si vous essayez de poster <code class="code" id="f3hjd2_159">{&quot;name&quot;: &quot;&quot;, &quot;price&quot;: 10}</code>, vous devriez recevoir une r&eacute;ponse <code class="code" id="f3hjd2_160">400 Bad Request</code> avec un corps de r&eacute;ponse similaire &agrave; :</p><div class="code-block" data-lang="json">
+{
+  &quot;type&quot;: &quot;https://tools.ietf.org/html/rfc7231#section-6.5.1&quot;,
+  &quot;title&quot;: &quot;One or more validation errors occurred.&quot;,
+  &quot;status&quot;: 400,
+  &quot;errors&quot;: {
+    &quot;Name&quot;: [
+      &quot;'Name' must not be empty.&quot;
+    ]
+  }
+}
+</div><p id="f3hjd2_157">De m&ecirc;me pour un prix n&eacute;gatif.</p></li></ol></div></div></section></section><section class="chapter"><h2 id="conclusion-de-ce-chapitre" data-toc="conclusion-de-ce-chapitre">Conclusion de ce chapitre</h2><p id="f3hjd2_161">Vos APIs sont d&eacute;sormais bien plus qu'une simple porte d'entr&eacute;e ; ce sont des gardiens intelligents. Vous avez appris &agrave; d&eacute;finir des contrats clairs avec les DTOs et &agrave; les faire respecter rigoureusement gr&acirc;ce &agrave; la validation. En utilisant FluentValidation, vous avez adopt&eacute; une approche propre, puissante et maintenable qui prot&eacute;gera la logique de vos services des donn&eacute;es invalides.</p><p id="f3hjd2_162">Nos services &eacute;volueront avec le temps. De nouvelles fonctionnalit&eacute;s appara&icirc;tront, des mod&egrave;les de donn&eacute;es changeront. Comment g&eacute;rer cette &eacute;volution sans casser les applications qui d&eacute;pendent de nos APIs ? C'est le d&eacute;fi du versioning, que nous aborderons dans le dernier chapitre de ce module.</p></section><div class="last-modified">04 septembre 2025</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="002-02-api-documentation.html" class="navigation-links__prev">Documentation d'API avec Swagger/OpenAPI</a><a href="002-04-api-versioning.html" class="navigation-links__next">Versioning d&rsquo;API</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.js"></script></body></html>

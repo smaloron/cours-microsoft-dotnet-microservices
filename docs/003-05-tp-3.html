@@ -1,0 +1,256 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-01-02T16:43:36.262983"><title>TP 3 : Persistance des Produits avec EF Core et SQLite | dotNET microservices</title><script type="application/json" id="virtual-toc-data">[{"id":"objectifs-du-tp","level":0,"title":"Objectifs du TP","anchor":"#objectifs-du-tp"},{"id":"pr-requis","level":0,"title":"Prérequis","anchor":"#pr-requis"},{"id":"tape-1-installation-et-configuration-d-ef-core","level":0,"title":"Étape 1 : Installation et Configuration d\u0027EF Core","anchor":"#tape-1-installation-et-configuration-d-ef-core"},{"id":"tape-2-cr-ation-de-la-base-de-donn-es-via-les-migrations","level":0,"title":"Étape 2 : Création de la Base de Données via les Migrations","anchor":"#tape-2-cr-ation-de-la-base-de-donn-es-via-les-migrations"},{"id":"tape-3-adapter-le-productscontroller-pour-utiliser-le-dbcontext","level":0,"title":"Étape 3 : Adapter le ProductsController pour utiliser le DbContext","anchor":"#tape-3-adapter-le-productscontroller-pour-utiliser-le-dbcontext"},{"id":"tape-4-bonus-impl-menter-update-et-delete","level":0,"title":"Étape 4 (Bonus) : Implémenter Update et Delete","anchor":"#tape-4-bonus-impl-menter-update-et-delete"},{"id":"tape-5-tester","level":0,"title":"Étape 5 : Tester","anchor":"#tape-5-tester"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="TP 3 : Persistance des Produits avec EF Core et SQLite | dotNET microservices"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="dotNET microservices Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/003-05-tp-3.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="TP 3 : Persistance des Produits avec EF Core et SQLite | dotNET microservices"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/003-05-tp-3.html#webpage",
+    "url": "writerside-documentation/003-05-tp-3.html",
+    "name": "TP 3 : Persistance des Produits avec EF Core et SQLite | dotNET microservices",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "dotNET microservices Help"
+}</script><!-- End Schema.org --></head><body data-id="003-05-TP-3" data-main-title="TP 3 : Persistance des Produits avec EF Core et SQLite" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="003-00-module-3-data.md|Module 3 : Persistance et Gestion des Données"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>dotNET microservices  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="003-05-TP-3" id="003-05-TP-3.md">TP 3 : Persistance des Produits avec EF Core et SQLite</h1><p id="-kox62o_3">Dans ce TP, nous allons enfin donner une m&eacute;moire permanente &agrave; notre <code class="code" id="-kox62o_11">CatalogService</code>. Fini la liste statique qui se r&eacute;initialise &agrave; chaque red&eacute;marrage ! Nous allons int&eacute;grer Entity Framework Core pour stocker nos produits dans une base de donn&eacute;es SQLite. Nous utiliserons le syst&egrave;me de migrations pour cr&eacute;er et faire &eacute;voluer notre base de donn&eacute;es, et nous adapterons notre controller pour qu'il interagisse avec le <code class="code" id="-kox62o_12">DbContext</code> au lieu de la liste en m&eacute;moire.</p><section class="chapter"><h2 id="objectifs-du-tp" data-toc="objectifs-du-tp">Objectifs du TP</h2><ul class="list _bullet" id="-kox62o_13"><li class="list__item" id="-kox62o_14"><p id="-kox62o_20">Ajouter et configurer Entity Framework Core dans le <code class="code" id="-kox62o_21">CatalogService</code>.</p></li><li class="list__item" id="-kox62o_15"><p id="-kox62o_22">Utiliser SQLite comme moteur de base de donn&eacute;es pour le d&eacute;veloppement local.</p></li><li class="list__item" id="-kox62o_16"><p id="-kox62o_23">Cr&eacute;er un <code class="code" id="-kox62o_24">DbContext</code> pour g&eacute;rer l'entit&eacute; <code class="code" id="-kox62o_25">Product</code>.</p></li><li class="list__item" id="-kox62o_17"><p id="-kox62o_26">G&eacute;n&eacute;rer une migration initiale pour cr&eacute;er le sch&eacute;ma de la base de donn&eacute;es.</p></li><li class="list__item" id="-kox62o_18"><p id="-kox62o_27">Appliquer la migration pour cr&eacute;er le fichier de base de donn&eacute;es.</p></li><li class="list__item" id="-kox62o_19"><p id="-kox62o_28">Modifier le <code class="code" id="-kox62o_29">ProductsController</code> pour qu'il utilise le <code class="code" id="-kox62o_30">DbContext</code> pour toutes les op&eacute;rations CRUD (Create, Read, Update, Delete).</p></li></ul></section><section class="chapter"><h2 id="pr-requis" data-toc="pr-requis">Pr&eacute;requis</h2><ul class="list _bullet" id="-kox62o_31"><li class="list__item" id="-kox62o_33"><p id="-kox62o_35">La solution <code class="code" id="-kox62o_36">CatalogService</code> de la fin du TP 2.</p></li><li class="list__item" id="-kox62o_34"><p id="-kox62o_37">Les outils en ligne de commande <code class="code" id="-kox62o_38">dotnet-ef</code> install&eacute;s (voir chapitre 3.3).</p></li></ul></section><section class="chapter"><h2 id="tape-1-installation-et-configuration-d-ef-core" data-toc="tape-1-installation-et-configuration-d-ef-core">&Eacute;tape 1 : Installation et Configuration d'EF Core</h2><p id="-kox62o_39">Commen&ccedil;ons par ajouter les d&eacute;pendances n&eacute;cessaires et configurer notre application pour qu'elle sache comment se connecter &agrave; la base de donn&eacute;es.</p><section class="procedure-steps"><h3 id="-kox62o_40" data-toc="-kox62o_40">Mise en place d'EF Core</h3><ol class="list _decimal" id="-kox62o_41" type="1"><li class="list__item" id="-kox62o_42"><p id="-kox62o_46"><span class="control" id="-kox62o_48">Installez les paquets NuGet</span> Ouvrez un terminal dans le r&eacute;pertoire <code class="code" id="-kox62o_49">src/CatalogService</code> et ex&eacute;cutez les commandes suivantes :</p><div class="code-block" data-lang="bash">
+dotnet add package Microsoft.EntityFrameworkCore.Sqlite
+dotnet add package Microsoft.EntityFrameworkCore.Design
+</div></li><li class="list__item" id="-kox62o_43"><p id="-kox62o_50"><span class="control" id="-kox62o_52">Cr&eacute;ez le <code class="code" id="-kox62o_55">CatalogDbContext</code></span> Cr&eacute;ez un dossier <code class="code" id="-kox62o_53">Data</code> et &agrave; l'int&eacute;rieur, le fichier <code class="code" id="-kox62o_54">CatalogDbContext.cs</code>.</p><div class="code-block" data-lang="csharp">
+// src/CatalogService/Data/CatalogDbContext.cs
+using CatalogService.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace CatalogService.Data;
+
+public class CatalogDbContext : DbContext
+{
+    public CatalogDbContext(DbContextOptions&lt;CatalogDbContext&gt; options) 
+        : base(options)
+    {
+    }
+
+    public DbSet&lt;Product&gt; Products { get; set; }
+}
+</div></li><li class="list__item" id="-kox62o_44"><p id="-kox62o_56"><span class="control" id="-kox62o_58">Ajoutez la cha&icirc;ne de connexion</span> Ouvrez <code class="code" id="-kox62o_59">src/CatalogService/appsettings.json</code> et ajoutez la section <code class="code" id="-kox62o_60">ConnectionStrings</code>.</p><div class="code-block" data-lang="json">
+{
+  &quot;Logging&quot;: { ... },
+  &quot;AllowedHosts&quot;: &quot;*&quot;,
+  &quot;ConnectionStrings&quot;: {
+    &quot;DefaultConnection&quot;: &quot;Data Source=catalog.db&quot;
+  }
+}
+</div></li><li class="list__item" id="-kox62o_45"><p id="-kox62o_61"><span class="control" id="-kox62o_63">Enregistrez le <code class="code" id="-kox62o_65">DbContext</code> dans <code class="code" id="-kox62o_66">Program.cs</code></span> Configurez l'injection de d&eacute;pendances pour que notre application sache comment cr&eacute;er des instances de <code class="code" id="-kox62o_64">CatalogDbContext</code>.</p><div class="code-block" data-lang="csharp">
+// src/CatalogService/Program.cs
+using CatalogService.Data;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// ... autres services ...
+
+// Configuration d'EF Core avec SQLite
+var connectionString = builder.Configuration.GetConnectionString(&quot;DefaultConnection&quot;);
+builder.Services.AddDbContext&lt;CatalogDbContext&gt;(options =&gt;
+    options.UseSqlite(connectionString));
+
+var app = builder.Build();
+
+// ...
+</div></li></ol><ol class="list _decimal"></ol></section></section><section class="chapter"><h2 id="tape-2-cr-ation-de-la-base-de-donn-es-via-les-migrations" data-toc="tape-2-cr-ation-de-la-base-de-donn-es-via-les-migrations">&Eacute;tape 2 : Cr&eacute;ation de la Base de Donn&eacute;es via les Migrations</h2><p id="-kox62o_67">Maintenant que tout est configur&eacute;, nous allons demander &agrave; EF Core de cr&eacute;er notre base de donn&eacute;es.</p><section class="procedure-steps"><h3 id="-kox62o_68" data-toc="-kox62o_68">Génération de la migration initiale</h3><ol class="list _decimal" id="-kox62o_69" type="1"><li class="list__item" id="-kox62o_70"><p id="-kox62o_72"><span class="control" id="-kox62o_75">Cr&eacute;ez la migration</span> Toujours dans le terminal &agrave; la racine de <code class="code" id="-kox62o_76">CatalogService</code>, ex&eacute;cutez :</p><div class="code-block" data-lang="bash">
+dotnet ef migrations add InitialProductSchema
+</div><p id="-kox62o_74">Cela va cr&eacute;er un dossier <code class="code" id="-kox62o_77">Migrations</code> contenant le code C# n&eacute;cessaire pour construire notre table <code class="code" id="-kox62o_78">Products</code>.</p></li><li class="list__item" id="-kox62o_71"><p id="-kox62o_79"><span class="control" id="-kox62o_82">Appliquez la migration</span> Ex&eacute;cutez la commande suivante pour cr&eacute;er le fichier <code class="code" id="-kox62o_83">catalog.db</code> et y appliquer le sch&eacute;ma.</p><div class="code-block" data-lang="bash">
+dotnet ef database update
+</div><p id="-kox62o_81">Un fichier <code class="code" id="-kox62o_84">catalog.db</code> doit maintenant exister &agrave; la racine de votre projet <code class="code" id="-kox62o_85">CatalogService</code>.</p></li></ol><ol class="list _decimal"></ol></section></section><section class="chapter"><h2 id="tape-3-adapter-le-productscontroller-pour-utiliser-le-dbcontext" data-toc="tape-3-adapter-le-productscontroller-pour-utiliser-le-dbcontext">&Eacute;tape 3 : Adapter le <code class="code" id="-kox62o_89">ProductsController</code> pour utiliser le <code class="code" id="-kox62o_90">DbContext</code></h2><p id="-kox62o_87">C'est l'&eacute;tape la plus importante. Nous allons remplacer toute la logique bas&eacute;e sur la liste en m&eacute;moire par des appels &agrave; notre <code class="code" id="-kox62o_91">DbContext</code>.</p><section class="procedure-steps"><h3 id="-kox62o_88" data-toc="-kox62o_88">Refactorisation du controller</h3><ol class="list _decimal" id="-kox62o_92" type="1"><li class="list__item" id="-kox62o_93"><p id="-kox62o_97"><span class="control" id="-kox62o_99">Injectez le <code class="code" id="-kox62o_102">DbContext</code></span> Modifiez <code class="code" id="-kox62o_100">ProductsController.cs</code> pour recevoir le <code class="code" id="-kox62o_101">DbContext</code> via le constructeur.</p><div class="code-block" data-lang="csharp">
+// src/CatalogService/Controllers/ProductsController.cs
+using CatalogService.Data; // Ne pas oublier ce using
+using Microsoft.EntityFrameworkCore; // Pour les méthodes async
+
+// ...
+[ApiController]
+[Route(&quot;api/[controller]&quot;)]
+public class ProductsController : ControllerBase
+{
+    private readonly CatalogDbContext _context;
+
+    // Le DbContext est injecté par le conteneur de dépendances
+    public ProductsController(CatalogDbContext context)
+    {
+        _context = context;
+    }
+
+    // ... la suite des méthodes ...
+}
+</div></li><li class="list__item" id="-kox62o_94"><p id="-kox62o_103"><span class="control" id="-kox62o_104">Supprimez la liste statique</span> Supprimez la ligne <code class="code" id="-kox62o_105">private static readonly List&lt;Product&gt; _products = new() { ... };</code>. Elle n'est plus n&eacute;cessaire.</p></li><li class="list__item" id="-kox62o_95"><p id="-kox62o_106"><span class="control" id="-kox62o_108">R&eacute;&eacute;crivez les m&eacute;thodes <code class="code" id="-kox62o_110">GET</code></span> Adaptez les m&eacute;thodes de lecture pour utiliser EF Core. Il est recommand&eacute; d'utiliser les versions asynchrones (<code class="code" id="-kox62o_109">Async</code>) pour ne pas bloquer le thread du serveur pendant les appels &agrave; la base de donn&eacute;es.</p><div class="code-block" data-lang="csharp">
+// GET: api/products
+[HttpGet]
+public async Task&lt;ActionResult&lt;IEnumerable&lt;Product&gt;&gt;&gt; GetProducts()
+{
+    var products = await _context.Products.ToListAsync();
+    return Ok(products);
+}
+
+// GET: api/products/5
+[HttpGet(&quot;{id}&quot;)]
+public async Task&lt;ActionResult&lt;Product&gt;&gt; GetProductById(int id)
+{
+    var product = await _context.Products.FindAsync(id);
+
+    if (product == null)
+    {
+        return NotFound();
+    }
+
+    return Ok(product);
+}
+</div></li><li class="list__item" id="-kox62o_96"><p id="-kox62o_111"><span class="control" id="-kox62o_113">R&eacute;&eacute;crivez la m&eacute;thode <code class="code" id="-kox62o_114">POST</code></span></p><div class="code-block" data-lang="csharp">
+// POST: api/products
+[HttpPost]
+public async Task&lt;ActionResult&lt;Product&gt;&gt; CreateProduct(CreateProductRequest request)
+{
+    var newProduct = new Product
+    {
+        Name = request.Name,
+        Description = request.Description,
+        Price = request.Price,
+        Stock = request.Stock,
+        CreatedDate = DateTime.UtcNow // N'oubliez pas ce champ si vous avez fait l'exercice 11
+    };
+
+    _context.Products.Add(newProduct); // EF Core suit cette nouvelle entité
+    await _context.SaveChangesAsync(); // Sauvegarde les changements dans la DB
+
+    return CreatedAtAction(nameof(GetProductById), 
+        new { id = newProduct.Id }, newProduct);
+}
+</div></li></ol><ol class="list _decimal"></ol></section></section><section class="chapter"><h2 id="tape-4-bonus-impl-menter-update-et-delete" data-toc="tape-4-bonus-impl-menter-update-et-delete">&Eacute;tape 4 (Bonus) : Impl&eacute;menter <code class="code" id="-kox62o_118">Update</code> et <code class="code" id="-kox62o_119">Delete</code></h2><p id="-kox62o_116">Pour avoir un CRUD complet, ajoutons les op&eacute;rations de mise &agrave; jour et de suppression.</p><section class="procedure-steps"><h3 id="-kox62o_117" data-toc="-kox62o_117">Ajout de PUT et DELETE</h3><ol class="list _decimal" id="-kox62o_120" type="1"><li class="list__item" id="-kox62o_121"><p id="-kox62o_123"><span class="control" id="-kox62o_125">Ajoutez la m&eacute;thode <code class="code" id="-kox62o_126">PUT</code></span> Cette m&eacute;thode met &agrave; jour un produit existant.</p><div class="code-block" data-lang="csharp">
+// PUT: api/products/5
+[HttpPut(&quot;{id}&quot;)]
+public async Task&lt;IActionResult&gt; UpdateProduct(int id, Product productToUpdate)
+{
+    // L'ID dans l'URL doit correspondre à celui dans le corps de la requête
+    if (id != productToUpdate.Id)
+    {
+        return BadRequest();
+    }
+
+    _context.Entry(productToUpdate).State = EntityState.Modified;
+
+    try
+    {
+        await _context.SaveChangesAsync();
+    }
+    catch (DbUpdateConcurrencyException)
+    {
+        // Gère le cas où le produit a été supprimé entre-temps
+        if (!_context.Products.Any(p =&gt; p.Id == id))
+        {
+            return NotFound();
+        }
+        else
+        {
+            throw;
+        }
+    }
+
+    return NoContent(); // Succès, pas de contenu à retourner
+}
+</div></li><li class="list__item" id="-kox62o_122"><p id="-kox62o_127"><span class="control" id="-kox62o_129">Ajoutez la m&eacute;thode <code class="code" id="-kox62o_130">DELETE</code></span></p><div class="code-block" data-lang="csharp">
+// DELETE: api/products/5
+[HttpDelete(&quot;{id}&quot;)]
+public async Task&lt;IActionResult&gt; DeleteProduct(int id)
+{
+    var product = await _context.Products.FindAsync(id);
+    if (product == null)
+    {
+        return NotFound();
+    }
+
+    _context.Products.Remove(product);
+    await _context.SaveChangesAsync();
+
+    return NoContent();
+}
+</div></li></ol><ol class="list _decimal"></ol></section></section><section class="chapter"><h2 id="tape-5-tester" data-toc="tape-5-tester">&Eacute;tape 5 : Tester</h2><ol class="list _decimal" id="-kox62o_131" type="1"><li class="list__item" id="-kox62o_134"><p id="-kox62o_136">Lancez le <code class="code" id="-kox62o_137">CatalogService</code>.</p></li><li class="list__item" id="-kox62o_135"><p id="-kox62o_138">Utilisez Swagger UI ou Postman pour tester toutes les op&eacute;rations :</p><ul class="list _bullet" id="-kox62o_139"><li class="list__item" id="-kox62o_140"><p id="-kox62o_146">Faites un <code class="code" id="-kox62o_147">GET /api/products</code>. La liste doit &ecirc;tre vide.</p></li><li class="list__item" id="-kox62o_141"><p id="-kox62o_148">Faites un <code class="code" id="-kox62o_149">POST /api/products</code> pour cr&eacute;er un ou deux produits.</p></li><li class="list__item" id="-kox62o_142"><p id="-kox62o_150">Refaites un <code class="code" id="-kox62o_151">GET /api/products</code>. Les produits doivent maintenant appara&icirc;tre.</p></li><li class="list__item" id="-kox62o_143"><p id="-kox62o_152">Red&eacute;marrez compl&egrave;tement votre service.</p></li><li class="list__item" id="-kox62o_144"><p id="-kox62o_153">Refaites un <code class="code" id="-kox62o_154">GET /api/products</code>. <span class="control" id="-kox62o_155">Victoire !</span> Vos produits sont toujours l&agrave;.</p></li><li class="list__item" id="-kox62o_145"><p id="-kox62o_156">Testez les endpoints <code class="code" id="-kox62o_157">PUT</code> et <code class="code" id="-kox62o_158">DELETE</code> pour vous assurer que tout fonctionne.</p></li></ul></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-du-tp-3" data-toc="correction-du-tp-3">Correction du TP 3</h3></div><div class="collapse__content"><p id="-kox62o_159">Le code final de votre <code class="code" id="-kox62o_164">ProductsController.cs</code> devrait ressembler &agrave; ceci :</p><div class="code-block" data-lang="csharp">
+using CatalogService.Data;
+using CatalogService.Dtos;
+using CatalogService.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace CatalogService.Controllers;
+
+[ApiController]
+[Route(&quot;api/[controller]&quot;)]
+public class ProductsController : ControllerBase
+{
+    private readonly CatalogDbContext _context;
+
+    public ProductsController(CatalogDbContext context)
+    {
+        _context = context;
+    }
+
+    // GET: api/products
+    [HttpGet]
+    public async Task&lt;ActionResult&lt;IEnumerable&lt;Product&gt;&gt;&gt; GetProducts()
+    {
+        return await _context.Products.ToListAsync();
+    }
+
+    // GET: api/products/5
+    [HttpGet(&quot;{id}&quot;)]
+    public async Task&lt;ActionResult&lt;Product&gt;&gt; GetProductById(int id)
+    {
+        var product = await _context.Products.FindAsync(id);
+        if (product == null) return NotFound();
+        return product;
+    }
+
+    // POST: api/products
+    [HttpPost]
+    public async Task&lt;ActionResult&lt;Product&gt;&gt; CreateProduct(CreateProductRequest request)
+    {
+        var newProduct = new Product
+        {
+            Name = request.Name,
+            Description = request.Description,
+            Price = request.Price,
+            Stock = request.Stock,
+            CreatedDate = DateTime.UtcNow
+        };
+        _context.Products.Add(newProduct);
+        await _context.SaveChangesAsync();
+        return CreatedAtAction(nameof(GetProductById), new { id = newProduct.Id }, newProduct);
+    }
+    
+    // PUT: api/products/5
+    [HttpPut(&quot;{id}&quot;)]
+    public async Task&lt;IActionResult&gt; UpdateProduct(int id, Product productToUpdate)
+    {
+        if (id != productToUpdate.Id) return BadRequest();
+        _context.Entry(productToUpdate).State = EntityState.Modified;
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!_context.Products.Any(e =&gt; e.Id == id)) return NotFound();
+            else throw;
+        }
+        return NoContent();
+    }
+
+    // DELETE: api/products/5
+    [HttpDelete(&quot;{id}&quot;)]
+    public async Task&lt;IActionResult&gt; DeleteProduct(int id)
+    {
+        var product = await _context.Products.FindAsync(id);
+        if (product == null) return NotFound();
+        _context.Products.Remove(product);
+        await _context.SaveChangesAsync();
+        return NoContent();
+    }
+}
+</div><p id="-kox62o_161"><span class="control" id="-kox62o_165">Diagramme d'Interaction du Controller</span></p><style>.theme-dark .plantuml > svg {filter: hue-rotate(180deg) invert(0.9);}div.plantuml {overflow-x: auto;}</style><div class="plantuml"><?xml version="1.0" encoding="us-ascii" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="357px" preserveAspectRatio="none" style="width:659px;height:357px;background:#FFFFFF;" version="1.1" viewBox="0 0 659 357" width="659px" zoomAndPan="magnify"><defs/><g><rect fill="#FFFFFF" height="146.5527" style="stroke:#181818;stroke-width:1.0;" width="10" x="207" y="114.1094"/><rect fill="#FFFFFF" height="72.6211" style="stroke:#181818;stroke-width:1.0;" width="10" x="386" y="158.7305"/><rect fill="#FFFFFF" height="14" style="stroke:#181818;stroke-width:1.0;" width="10" x="618" y="203.3516"/><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="32" x2="32" y1="67.4883" y2="278.6621"/><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="212" x2="212" y1="67.4883" y2="278.6621"/><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="391" x2="391" y1="67.4883" y2="278.6621"/><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="622.5" x2="622.5" y1="67.4883" y2="278.6621"/><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="54" x="5" y="36"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="40" x="12" y="56.5352">Client</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="54" x="5" y="277.6621"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="40" x="12" y="298.1973">Client</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="144" x="140" y="36"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="130" x="147" y="56.5352">ProductsController</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="144" x="140" y="277.6621"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="130" x="147" y="298.1973">ProductsController</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="88" x="347" y="36"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="74" x="354" y="56.5352">DbContext</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="88" x="347" y="277.6621"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="74" x="354" y="298.1973">DbContext</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="65" x="587.5" y="64.5352">SQLite DB</text><path d="M605,15 C605,5 623,5 623,5 C623,5 641,5 641,15 L641,41 C641,51 623,51 623,51 C623,51 605,51 605,41 L605,15 " fill="#E3E3E3" style="stroke:#181818;stroke-width:1.5;"/><path d="M605,15 C605,25 623,25 623,25 C623,25 641,25 641,15 " fill="none" style="stroke:#181818;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="65" x="587.5" y="291.1973">SQLite DB</text><path d="M605,304.1504 C605,294.1504 623,294.1504 623,294.1504 C623,294.1504 641,294.1504 641,304.1504 L641,330.1504 C641,340.1504 623,340.1504 623,340.1504 C623,340.1504 605,340.1504 605,330.1504 L605,304.1504 " fill="#E3E3E3" style="stroke:#181818;stroke-width:1.5;"/><path d="M605,304.1504 C605,314.1504 623,314.1504 623,314.1504 C623,314.1504 641,314.1504 641,304.1504 " fill="none" style="stroke:#181818;stroke-width:1.5;"/><rect fill="#FFFFFF" height="146.5527" style="stroke:#181818;stroke-width:1.0;" width="10" x="207" y="114.1094"/><rect fill="#FFFFFF" height="72.6211" style="stroke:#181818;stroke-width:1.0;" width="10" x="386" y="158.7305"/><rect fill="#FFFFFF" height="14" style="stroke:#181818;stroke-width:1.0;" width="10" x="618" y="203.3516"/><polygon fill="#181818" points="195,110.1094,205,114.1094,195,118.1094,199,114.1094" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;" x1="32" x2="201" y1="114.1094" y2="114.1094"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="87" x="39" y="94.0566">Requ&#234;te HTTP</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="156" x="39" y="109.3672">(ex: POST /api/products)</text><polygon fill="#181818" points="374,154.7305,384,158.7305,374,162.7305,378,158.7305" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;" x1="217" x2="380" y1="158.7305" y2="158.7305"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="122" x="224" y="138.6777">1. Cr&#233;e et manipule</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="146" x="228" y="153.9883">des objets C# (Product)</text><polygon fill="#181818" points="606,199.3516,616,203.3516,606,207.3516,610,203.3516" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;" x1="396" x2="612" y1="203.3516" y2="203.3516"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="203" x="403" y="183.2988">2. _context.SaveChangesAsync()</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="154" x="415" y="198.6094">g&#233;n&#232;re et ex&#233;cute le SQL</text><polygon fill="#181818" points="407,213.3516,397,217.3516,407,221.3516,403,217.3516" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;stroke-dasharray:2.0,2.0;" x1="401" x2="622" y1="217.3516" y2="217.3516"/><polygon fill="#181818" points="228,227.3516,218,231.3516,228,235.3516,224,231.3516" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;stroke-dasharray:2.0,2.0;" x1="222" x2="390" y1="231.3516" y2="231.3516"/><polygon fill="#181818" points="43,256.6621,33,260.6621,43,264.6621,39,260.6621" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;stroke-dasharray:2.0,2.0;" x1="37" x2="211" y1="260.6621" y2="260.6621"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="90" x="49" y="255.9199">R&#233;ponse HTTP</text><!--SRC=[LP31JeGm54Nt_OgNSSCiXeakPs4Yi71X8WhBISoZlCnKeSMsJF2FnD_WnspfQ63RUtlUlTTy2DcXnXPQ9HK_QzKIMDqJO-xP2Yuwb1OsQID8sWsWWNIjv5hLFRScLT9grJIaWylgPctCAc-X8L2oYhCQBLPe23R5ovEm15aIj8In57RtCmGEy4gV_VJZzCUop8yoek40-NDHmXuxiU-k0ROCkHKNTBxvE9j_EuexvI2tCQHw6Wd8GejIT7r3Hmar6L3LEraN-GQYQvi5omTb7k59YGFTnV36GvEum0kbPvGdCW_cI_9ewv00fscKqxUURz4mZRnte8R0rLo04-Pukx-0hAQb54x-Rx1IVQ9Gpkj-e6dib3HXeALr7k8N]--></g></svg></div><p id="-kox62o_163">F&eacute;licitations ! Votre <code class="code" id="-kox62o_166">CatalogService</code> est maintenant un microservice complet et autonome, capable de g&eacute;rer la persistance de ses propres donn&eacute;es. Vous avez mis en pratique tous les concepts de ce module pour construire une brique solide de notre architecture.</p></div></div></section></section><div class="last-modified">04 septembre 2025</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="003-04-eventual-consistency.html" class="navigation-links__prev">Coh&eacute;rence &Eacute;ventuelle des Donn&eacute;es</a><a href="003-06-module-3-conclusion.html" class="navigation-links__next">Module 3 : Conclusion</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.js"></script></body></html>

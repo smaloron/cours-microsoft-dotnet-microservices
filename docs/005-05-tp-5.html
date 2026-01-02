@@ -1,0 +1,170 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-01-02T16:43:36.026393"><title>TP 5 : Communication Asynchrone avec RabbitMQ et &Eacute;v&eacute;nements | dotNET microservices</title><script type="application/json" id="virtual-toc-data">[{"id":"objectifs-du-tp","level":0,"title":"Objectifs du TP","anchor":"#objectifs-du-tp"},{"id":"pr-requis","level":0,"title":"Prérequis","anchor":"#pr-requis"},{"id":"tape-1-d-marrer-rabbitmq","level":0,"title":"Étape 1 : Démarrer RabbitMQ","anchor":"#tape-1-d-marrer-rabbitmq"},{"id":"tape-2-impl-menter-la-publication-dans-orderservice","level":0,"title":"Étape 2 : Implémenter la Publication dans OrderService","anchor":"#tape-2-impl-menter-la-publication-dans-orderservice"},{"id":"tape-3-impl-menter-la-consommation-dans-paymentservice","level":0,"title":"Étape 3 : Implémenter la Consommation dans PaymentService","anchor":"#tape-3-impl-menter-la-consommation-dans-paymentservice"},{"id":"tape-4-tester-le-flux-asynchrone","level":0,"title":"Étape 4 : Tester le Flux Asynchrone","anchor":"#tape-4-tester-le-flux-asynchrone"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="TP 5 : Communication Asynchrone avec RabbitMQ et &Eacute;v&eacute;nements | dotNET microservices"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="dotNET microservices Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/005-05-tp-5.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="TP 5 : Communication Asynchrone avec RabbitMQ et &Eacute;v&eacute;nements | dotNET microservices"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/005-05-tp-5.html#webpage",
+    "url": "writerside-documentation/005-05-tp-5.html",
+    "name": "TP 5 : Communication Asynchrone avec RabbitMQ et &Eacute;v&eacute;nements | dotNET microservices",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "dotNET microservices Help"
+}</script><!-- End Schema.org --></head><body data-id="005-05-TP-5" data-main-title="TP 5 : Communication Asynchrone avec RabbitMQ et Événements" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="005-00-messaging-and-events.md|Module 5 : Événements et Messaging Asynchrone"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>dotNET microservices  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="005-05-TP-5" id="005-05-TP-5.md">TP 5 : Communication Asynchrone avec RabbitMQ et Événements</h1><p id="-gf6idg_3">Dans ce TP, nous allons briser le couplage temporel entre nos services. Le <code class="code" id="-gf6idg_10">OrderService</code> ne va plus attendre une r&eacute;ponse de qui que ce soit. &Agrave; la place, lorsqu'une commande est cr&eacute;&eacute;e, il va publier un &eacute;v&eacute;nement <code class="code" id="-gf6idg_11">OrderCreatedEvent</code> sur un bus de messages RabbitMQ. Nous allons ensuite cr&eacute;er un <code class="code" id="-gf6idg_12">PaymentService</code> qui s'abonnera &agrave; cet &eacute;v&eacute;nement pour simuler le traitement d'un paiement. Pour garantir la fiabilit&eacute;, nous impl&eacute;menterons une version simplifi&eacute;e de l'Outbox Pattern.</p><section class="chapter"><h2 id="objectifs-du-tp" data-toc="objectifs-du-tp">Objectifs du TP</h2><ul class="list _bullet" id="-gf6idg_13"><li class="list__item" id="-gf6idg_14"><p id="-gf6idg_17">Mettre en place un serveur RabbitMQ localement en utilisant Docker.</p></li><li class="list__item" id="-gf6idg_15"><p id="-gf6idg_18">Dans <code class="code" id="-gf6idg_20">OrderService</code>:</p><ul class="list _bullet" id="-gf6idg_19"><li class="list__item" id="-gf6idg_21"><p id="-gf6idg_24">Installer le client RabbitMQ.</p></li><li class="list__item" id="-gf6idg_22"><p id="-gf6idg_25">Impl&eacute;menter une version simplifi&eacute;e de l'Outbox Pattern en sauvegardant l'&eacute;v&eacute;nement dans la m&ecirc;me transaction que la commande.</p></li><li class="list__item" id="-gf6idg_23"><p id="-gf6idg_26">Cr&eacute;er un service en arri&egrave;re-plan (Background Service) pour publier les &eacute;v&eacute;nements de l'Outbox vers RabbitMQ.</p></li></ul></li><li class="list__item" id="-gf6idg_16"><p id="-gf6idg_27">Dans <code class="code" id="-gf6idg_29">PaymentService</code>:</p><ul class="list _bullet" id="-gf6idg_28"><li class="list__item" id="-gf6idg_30"><p id="-gf6idg_33">Installer le client RabbitMQ.</p></li><li class="list__item" id="-gf6idg_31"><p id="-gf6idg_34">Cr&eacute;er un service en arri&egrave;re-plan qui &eacute;coute les &eacute;v&eacute;nements <code class="code" id="-gf6idg_35">OrderCreatedEvent</code>.</p></li><li class="list__item" id="-gf6idg_32"><p id="-gf6idg_36">Simuler un traitement de paiement en affichant un log &agrave; la r&eacute;ception de l'&eacute;v&eacute;nement.</p></li></ul></li></ul></section><section class="chapter"><h2 id="pr-requis" data-toc="pr-requis">Pr&eacute;requis</h2><ul class="list _bullet" id="-gf6idg_37"><li class="list__item" id="-gf6idg_39"><p id="-gf6idg_42">Docker Desktop install&eacute; et en cours d'ex&eacute;cution.</p></li><li class="list__item" id="-gf6idg_40"><p id="-gf6idg_43">La solution avec <code class="code" id="-gf6idg_44">OrderService</code> et <code class="code" id="-gf6idg_45">PaymentService</code> initialis&eacute;s.</p></li><li class="list__item" id="-gf6idg_41"><p id="-gf6idg_46">Le <code class="code" id="-gf6idg_47">OrderService</code> n'a PAS besoin d'&ecirc;tre connect&eacute; &agrave; une base de donn&eacute;es pour ce TP (nous simulerons la sauvegarde), mais <code class="code" id="-gf6idg_48">PaymentService</code> peut rester un projet API vide pour l'instant.</p></li></ul></section><section class="chapter"><h2 id="tape-1-d-marrer-rabbitmq" data-toc="tape-1-d-marrer-rabbitmq">&Eacute;tape 1 : D&eacute;marrer RabbitMQ</h2><p id="-gf6idg_49">Si ce n'est pas d&eacute;j&agrave; fait, lancez une instance de RabbitMQ avec son interface de gestion.</p><section class="procedure-steps"><h3 id="-gf6idg_50" data-toc="-gf6idg_50">Lancement de RabbitMQ via Docker</h3><p>Ouvrez un terminal et ex&eacute;cutez : ```bash docker run -d --hostname my-rabbit --name some-rabbit -p 5672:5672 -p 15672:15672 rabbitmq:3-management ``` V&eacute;rifiez que vous pouvez acc&eacute;der &agrave; l'interface de gestion sur `http://localhost:15672` (login: `guest`, mdp: `guest`).</p><ol class="list _decimal"></ol></section></section><section class="chapter"><h2 id="tape-2-impl-menter-la-publication-dans-orderservice" data-toc="tape-2-impl-menter-la-publication-dans-orderservice">&Eacute;tape 2 : Impl&eacute;menter la Publication dans <code class="code" id="-gf6idg_56">OrderService</code></h2><p id="-gf6idg_53">Nous allons modifier le <code class="code" id="-gf6idg_57">OrderService</code> pour qu'il publie un &eacute;v&eacute;nement apr&egrave;s avoir (simul&eacute;) la cr&eacute;ation d'une commande.</p><section class="procedure-steps"><h3 id="-gf6idg_54" data-toc="-gf6idg_54">Mise en place du Publisher</h3><ol class="list _decimal" id="-gf6idg_58" type="1"><li class="list__item" id="-gf6idg_59"><p id="-gf6idg_64"><span class="control" id="-gf6idg_66">Installez le client RabbitMQ</span> Dans le projet <code class="code" id="-gf6idg_67">OrderService</code>:</p><div class="code-block" data-lang="bash">
+dotnet add package RabbitMQ.Client
+</div></li><li class="list__item" id="-gf6idg_60"><p id="-gf6idg_68"><span class="control" id="-gf6idg_71">(Simulation) Impl&eacute;mentez l'Outbox Pattern</span> Pour ce TP, nous n'allons pas cr&eacute;er une vraie table en base de donn&eacute;es, mais simuler le concept avec une liste statique en m&eacute;moire pour garder les choses simples.</p><p id="-gf6idg_69">Cr&eacute;ez un dossier <code class="code" id="-gf6idg_72">Messaging</code> et un fichier <code class="code" id="-gf6idg_73">Outbox.cs</code>:</p><div class="code-block" data-lang="csharp">
+// src/OrderService/Messaging/Outbox.cs
+namespace OrderService.Messaging;
+
+// Représente un événement à publier
+public record OutboxMessage(Guid Id, string Type, string Payload);
+
+// Notre &quot;fausse&quot; table Outbox en mémoire
+public static class Outbox
+{
+    private static readonly List&lt;OutboxMessage&gt; _messages = new();
+    private static readonly object _lock = new();
+
+    public static void Add(OutboxMessage message)
+    {
+        lock (_lock) { _messages.Add(message); }
+    }
+
+    public static List&lt;OutboxMessage&gt; GetUnpublishedMessages()
+    {
+        lock (_lock) { return _messages.ToList(); }
+    }
+
+    public static void MarkAsPublished(Guid messageId)
+    {
+        lock (_lock) { _messages.RemoveAll(m =&gt; m.Id == messageId); }
+    }
+}
+</div></li><li class="list__item" id="-gf6idg_61"><p id="-gf6idg_74"><span class="control" id="-gf6idg_76">Modifiez le <code class="code" id="-gf6idg_77">OrdersController</code></span> Au lieu d'appeler d'autres services, il va maintenant ajouter un message &agrave; notre Outbox.</p><div class="code-block" data-lang="csharp">
+// src/OrderService/Controllers/OrdersController.cs
+using System.Text.Json;
+using OrderService.Messaging;
+
+// ...
+[HttpPost]
+public IActionResult CreateOrder(CreateOrderRequest request)
+{
+    // 1. Simuler la sauvegarde de la commande en base de données
+    var orderId = Guid.NewGuid();
+    Console.WriteLine($&quot;[OrderService] Commande {orderId} sauvegardée en DB.&quot;);
+
+    // 2. Créer l'événement et le sauvegarder dans l'Outbox (opération atomique simulée)
+    var orderCreatedEvent = new { OrderId = orderId, request.CustomerId, request.Items };
+    var payload = JsonSerializer.Serialize(orderCreatedEvent);
+    var outboxMessage = new OutboxMessage(Guid.NewGuid(), &quot;OrderCreatedEvent&quot;, payload);
+
+    Outbox.Add(outboxMessage);
+    Console.WriteLine($&quot;[OrderService] Événement {outboxMessage.Id} ajouté à l'Outbox.&quot;);
+
+    return Ok(new { OrderId = orderId });
+}
+</div></li><li class="list__item" id="-gf6idg_62"><p id="-gf6idg_78"><span class="control" id="-gf6idg_80">Cr&eacute;ez le service de publication en arri&egrave;re-plan (<code class="code" id="-gf6idg_82">Relay</code>)</span> Ce service va lire l'Outbox et publier les messages. Cr&eacute;ez le fichier <code class="code" id="-gf6idg_81">Messaging/RabbitMqRelayService.cs</code>.</p><div class="code-block" data-lang="csharp">
+// src/OrderService/Messaging/RabbitMqRelayService.cs
+using System.Text;
+using RabbitMQ.Client;
+
+namespace OrderService.Messaging;
+
+public class RabbitMqRelayService : BackgroundService
+{
+    private readonly IConnection _connection;
+    private readonly IModel _channel;
+
+    public RabbitMqRelayService()
+    {
+        var factory = new ConnectionFactory() { HostName = &quot;localhost&quot; };
+        _connection = factory.CreateConnection();
+        _channel = _connection.CreateModel();
+        _channel.ExchangeDeclare(exchange: &quot;order_events&quot;, type: ExchangeType.Fanout);
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            var messages = Outbox.GetUnpublishedMessages();
+            foreach (var message in messages)
+            {
+                var body = Encoding.UTF8.GetBytes(message.Payload);
+                _channel.BasicPublish(exchange: &quot;order_events&quot;, routingKey: &quot;&quot;, body: body);
+
+                Console.WriteLine($&quot;[RabbitMqRelay] Événement {message.Id} publié.&quot;);
+                Outbox.MarkAsPublished(message.Id);
+            }
+
+            await Task.Delay(5000, stoppingToken); // Scanne toutes les 5 secondes
+        }
+    }
+}
+</div></li><li class="list__item" id="-gf6idg_63"><p id="-gf6idg_83"><span class="control" id="-gf6idg_85">Enregistrez le service en arri&egrave;re-plan dans <code class="code" id="-gf6idg_86">Program.cs</code></span></p><div class="code-block" data-lang="csharp">
+// src/OrderService/Program.cs
+using OrderService.Messaging;
+
+// ...
+builder.Services.AddHostedService&lt;RabbitMqRelayService&gt;();
+// ...
+</div></li></ol><ol class="list _decimal"></ol></section></section><section class="chapter"><h2 id="tape-3-impl-menter-la-consommation-dans-paymentservice" data-toc="tape-3-impl-menter-la-consommation-dans-paymentservice">&Eacute;tape 3 : Impl&eacute;menter la Consommation dans <code class="code" id="-gf6idg_91">PaymentService</code></h2><p id="-gf6idg_88">Maintenant, configurons le <code class="code" id="-gf6idg_92">PaymentService</code> pour qu'il &eacute;coute et r&eacute;agisse &agrave; nos &eacute;v&eacute;nements.</p><section class="procedure-steps"><h3 id="-gf6idg_89" data-toc="-gf6idg_89">Mise en place du Subscriber</h3><ol class="list _decimal" id="-gf6idg_93" type="1"><li class="list__item" id="-gf6idg_94"><p id="-gf6idg_97"><span class="control" id="-gf6idg_99">Installez le client RabbitMQ</span> Dans le projet <code class="code" id="-gf6idg_100">PaymentService</code>:</p><div class="code-block" data-lang="bash">
+dotnet add package RabbitMQ.Client
+</div></li><li class="list__item" id="-gf6idg_95"><p id="-gf6idg_101"><span class="control" id="-gf6idg_103">Cr&eacute;ez le service d'&eacute;coute en arri&egrave;re-plan</span> Cr&eacute;ez un dossier <code class="code" id="-gf6idg_104">Messaging</code> et un fichier <code class="code" id="-gf6idg_105">OrderEventListener.cs</code>.</p><div class="code-block" data-lang="csharp">
+// src/PaymentService/Messaging/OrderEventListener.cs
+using System.Text;
+using RabbitMQ.Client;
+using RabbitMQ.Client.Events;
+
+namespace PaymentService.Messaging;
+
+public class OrderEventListener : BackgroundService
+{
+    private readonly IConnection _connection;
+    private readonly IModel _channel;
+
+    public OrderEventListener()
+    {
+        var factory = new ConnectionFactory() { HostName = &quot;localhost&quot; };
+        _connection = factory.CreateConnection();
+        _channel = _connection.CreateModel();
+    }
+
+    protected override Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        _channel.ExchangeDeclare(exchange: &quot;order_events&quot;, type: ExchangeType.Fanout);
+
+        var queueName = _channel.QueueDeclare().QueueName; // File d'attente non durable et exclusive
+        _channel.QueueBind(queue: queueName, exchange: &quot;order_events&quot;, routingKey: &quot;&quot;);
+
+        var consumer = new EventingBasicConsumer(_channel);
+        consumer.Received += (model, ea) =&gt;
+        {
+            var body = ea.Body.ToArray();
+            var message = Encoding.UTF8.GetString(body);
+            Console.WriteLine($&quot;[PaymentService] Événement OrderCreated reçu !&quot;);
+            Console.WriteLine($&quot;   Payload: {message}&quot;);
+            // Ici, on lancerait la logique de paiement
+        };
+
+        _channel.BasicConsume(queue: queueName, autoAck: true, consumer: consumer);
+
+        return Task.CompletedTask;
+    }
+}
+</div></li><li class="list__item" id="-gf6idg_96"><p id="-gf6idg_106"><span class="control" id="-gf6idg_108">Enregistrez le service dans <code class="code" id="-gf6idg_109">Program.cs</code> de <code class="code" id="-gf6idg_110">PaymentService</code></span></p><div class="code-block" data-lang="csharp">
+// src/PaymentService/Program.cs
+using PaymentService.Messaging;
+
+// ...
+builder.Services.AddHostedService&lt;OrderEventListener&gt;();
+// ...
+</div></li></ol><ol class="list _decimal"></ol></section></section><section class="chapter"><h2 id="tape-4-tester-le-flux-asynchrone" data-toc="tape-4-tester-le-flux-asynchrone">&Eacute;tape 4 : Tester le Flux Asynchrone</h2><ol class="list _decimal" id="-gf6idg_111" type="1"><li class="list__item" id="-gf6idg_114"><p id="-gf6idg_118"><span class="control" id="-gf6idg_119">Lancez les deux services :</span> <code class="code" id="-gf6idg_120">OrderService</code> et <code class="code" id="-gf6idg_121">PaymentService</code>.</p></li><li class="list__item" id="-gf6idg_115"><p id="-gf6idg_122"><span class="control" id="-gf6idg_124">Utilisez Postman</span> pour envoyer une requ&ecirc;te <code class="code" id="-gf6idg_125">POST</code> &agrave; <code class="code" id="-gf6idg_126">http://localhost:5002/api/orders</code> (l'URL de votre <code class="code" id="-gf6idg_127">OrderService</code>).</p><ul class="list _bullet" id="-gf6idg_123"><li class="list__item" id="-gf6idg_128"><p id="-gf6idg_129">Corps de la requ&ecirc;te :</p><div class="code-block" data-lang="json">
+{
+  &quot;customerId&quot;: &quot;d2a3e8f4-7b1c-4d9e-a8f2-3c5d6b7e8a9f&quot;,
+  &quot;items&quot;: [ { &quot;productId&quot;: 1, &quot;quantity&quot;: 1 } ]
+}
+</div></li></ul></li><li class="list__item" id="-gf6idg_116"><p id="-gf6idg_131"><span class="control" id="-gf6idg_133">Observez les consoles :</span></p><ul class="list _bullet" id="-gf6idg_132"><li class="list__item" id="-gf6idg_134"><p id="-gf6idg_137">La console de <code class="code" id="-gf6idg_138">OrderService</code> doit afficher quasi-instantan&eacute;ment les messages &quot;Commande sauvegard&eacute;e&quot; et &quot;&Eacute;v&eacute;nement ajout&eacute; &agrave; l'Outbox&quot;.</p></li><li class="list__item" id="-gf6idg_135"><p id="-gf6idg_139">Quelques instants plus tard (dans les 5 secondes), elle doit afficher &quot;&Eacute;v&eacute;nement ... publi&eacute;&quot;.</p></li><li class="list__item" id="-gf6idg_136"><p id="-gf6idg_140">Quasiment au m&ecirc;me moment, la console de <code class="code" id="-gf6idg_141">PaymentService</code> doit afficher &quot;&Eacute;v&eacute;nement OrderCreated re&ccedil;u !&quot; avec le contenu du message.</p></li></ul></li><li class="list__item" id="-gf6idg_117"><p id="-gf6idg_142"><span class="control" id="-gf6idg_144">Test de r&eacute;silience :</span></p><ul class="list _bullet" id="-gf6idg_143"><li class="list__item" id="-gf6idg_145"><p id="-gf6idg_149">Arr&ecirc;tez le <code class="code" id="-gf6idg_150">PaymentService</code>.</p></li><li class="list__item" id="-gf6idg_146"><p id="-gf6idg_151">Envoyez une nouvelle commande via Postman au <code class="code" id="-gf6idg_152">OrderService</code>. La commande est cr&eacute;&eacute;e et l'&eacute;v&eacute;nement est publi&eacute; sans erreur.</p></li><li class="list__item" id="-gf6idg_147"><p id="-gf6idg_153">V&eacute;rifiez dans l'interface de RabbitMQ (<code class="code" id="-gf6idg_154">http://localhost:15672</code>-&gt; Queues) qu'une nouvelle file d'attente a &eacute;t&eacute; cr&eacute;&eacute;e et qu'elle a disparu (car elle n'est pas durable et le consommateur s'est d&eacute;connect&eacute;). Pour un test plus robuste, il faudrait rendre la queue durable.</p></li><li class="list__item" id="-gf6idg_148"><p id="-gf6idg_155">Red&eacute;marrez le <code class="code" id="-gf6idg_156">PaymentService</code>. Il ne recevra pas l'ancien message (car la file d'attente a &eacute;t&eacute; supprim&eacute;e), mais il est pr&ecirc;t &agrave; recevoir les nouveaux. Cela illustre l'importance de la durabilit&eacute; des files d'attente en production.</p></li></ul></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-du-tp-5" data-toc="correction-du-tp-5">Correction du TP 5</h3></div><div class="collapse__content"><p id="-gf6idg_157">Le code final de ce TP correspond aux extraits fournis dans les diff&eacute;rentes &eacute;tapes.</p><p id="-gf6idg_158"><span class="control" id="-gf6idg_163">Points cl&eacute;s &agrave; v&eacute;rifier :</span></p><ul class="list _bullet" id="-gf6idg_159"><li class="list__item" id="-gf6idg_164"><p id="-gf6idg_170">RabbitMQ tourne bien sur Docker.</p></li><li class="list__item" id="-gf6idg_165"><p id="-gf6idg_171">Les deux services ont le paquet <code class="code" id="-gf6idg_172">RabbitMQ.Client</code>.</p></li><li class="list__item" id="-gf6idg_166"><p id="-gf6idg_173">Le <code class="code" id="-gf6idg_174">OrderService</code> a bien un <code class="code" id="-gf6idg_175">BackgroundService</code> (<code class="code" id="-gf6idg_176">RabbitMqRelayService</code>) qui publie les messages de l'Outbox simul&eacute;.</p></li><li class="list__item" id="-gf6idg_167"><p id="-gf6idg_177">Le <code class="code" id="-gf6idg_178">PaymentService</code> a bien un <code class="code" id="-gf6idg_179">BackgroundService</code> (<code class="code" id="-gf6idg_180">OrderEventListener</code>) qui d&eacute;clare un &eacute;changeur, une file d'attente, les lie, et consomme les messages.</p></li><li class="list__item" id="-gf6idg_168"><p id="-gf6idg_181">Les deux services sont bien enregistr&eacute;s avec <code class="code" id="-gf6idg_182">AddHostedService</code>.</p></li><li class="list__item" id="-gf6idg_169"><p id="-gf6idg_183">Le flux de logs observ&eacute; lors des tests correspond au comportement attendu.</p></li></ul><p id="-gf6idg_160"><span class="control" id="-gf6idg_184">Diagramme de la solution</span></p><style>.theme-dark .plantuml > svg {filter: hue-rotate(180deg) invert(0.9);}div.plantuml {overflow-x: auto;}</style><div class="plantuml"><?xml version="1.0" encoding="us-ascii" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="250px" preserveAspectRatio="none" style="width:1110px;height:250px;background:#FFFFFF;" version="1.1" viewBox="0 0 1110 250" width="1110px" zoomAndPan="magnify"><defs/><g><!--cluster OrderService--><g id="cluster_OrderService"><path d="M435,6 L527,6 A3.75,3.75 0 0 1 529.5,8.5 L536.5,28.4883 L873,28.4883 A2.5,2.5 0 0 1 875.5,30.9883 L875.5,241.48 A2.5,2.5 0 0 1 873,243.98 L435,243.98 A2.5,2.5 0 0 1 432.5,241.48 L432.5,8.5 A2.5,2.5 0 0 1 435,6 " fill="none" style="stroke:#000000;stroke-width:1.5;"/><line style="stroke:#000000;stroke-width:1.5;" x1="432.5" x2="536.5" y1="28.4883" y2="28.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="91" x="436.5" y="21.5352">OrderService</text></g><!--cluster PaymentService--><g id="cluster_PaymentService"><path d="M902,6 L1015,6 A3.75,3.75 0 0 1 1017.5,8.5 L1024.5,28.4883 L1101,28.4883 A2.5,2.5 0 0 1 1103.5,30.9883 L1103.5,100.99 A2.5,2.5 0 0 1 1101,103.49 L902,103.49 A2.5,2.5 0 0 1 899.5,100.99 L899.5,8.5 A2.5,2.5 0 0 1 902,6 " fill="none" style="stroke:#000000;stroke-width:1.5;"/><line style="stroke:#000000;stroke-width:1.5;" x1="899.5" x2="1024.5" y1="28.4883" y2="28.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="112" x="903.5" y="21.5352">PaymentService</text></g><!--entity OrdersController--><g id="elem_OrdersController"><rect fill="#F1F1F1" height="46.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="157" x="449" y="41"/><rect fill="#F1F1F1" height="10" style="stroke:#181818;stroke-width:0.5;" width="15" x="586" y="46"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="584" y="48"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="584" y="52"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="117" x="464" y="74.5352">OrdersController</text></g><!--entity Outbox (Static List)--><g id="elem_Outbox (Static List)"><rect fill="#F1F1F1" height="46.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="170" x="499.5" y="181.49"/><rect fill="#F1F1F1" height="10" style="stroke:#181818;stroke-width:0.5;" width="15" x="649.5" y="186.49"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="647.5" y="188.49"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="647.5" y="192.49"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="130" x="514.5" y="215.0252">Outbox (Static List)</text></g><!--entity RabbitMqRelayService--><g id="elem_RabbitMqRelayService"><rect fill="#F1F1F1" height="46.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="189" x="641" y="41"/><rect fill="#F1F1F1" height="10" style="stroke:#181818;stroke-width:0.5;" width="15" x="810" y="46"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="808" y="48"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="808" y="52"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="149" x="656" y="74.5352">RabbitMqRelayService</text></g><!--entity RabbitMQ--><g id="elem_RabbitMQ"><rect fill="#F1F1F1" height="46.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="107" x="723" y="181.49"/><rect fill="#F1F1F1" height="10" style="stroke:#181818;stroke-width:0.5;" width="15" x="810" y="186.49"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="808" y="188.49"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="808" y="192.49"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="67" x="738" y="215.0252">RabbitMQ</text></g><!--entity OrderEventListener--><g id="elem_OrderEventListener"><rect fill="#F1F1F1" height="46.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="171" x="916" y="41"/><rect fill="#F1F1F1" height="10" style="stroke:#181818;stroke-width:0.5;" width="15" x="1067" y="46"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="1065" y="48"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="1065" y="52"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="131" x="931" y="74.5352">OrderEventListener</text></g><g id="elem_N1"><path d="M6,184.43 L6,225.0511 A0,0 0 0 0 6,225.0511 L187,225.0511 A0,0 0 0 0 187,225.0511 L187,194.43 L177,184.43 L162.14,184.43 L456.81,87.96 L154.14,184.43 L6,184.43 A0,0 0 0 0 6,184.43 " fill="#FAFAFA" style="stroke:#181818;stroke-width:0.5;"/><path d="M177,184.43 L177,194.43 L187,194.43 L177,184.43 " fill="#FAFAFA" style="stroke:#181818;stroke-width:0.5;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="129" x="12" y="201.9984">Le Controller r&#233;pond</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="160" x="12" y="217.3089">imm&#233;diatement au client.</text></g><g id="elem_N2"><path d="M222,184.43 L222,225.0511 L417,225.0511 L417,194.43 L407,184.43 L222,184.43 " fill="#FAFAFA" style="stroke:#181818;stroke-width:0.5;"/><path d="M407,184.43 L407,194.43 L417,194.43 L407,184.43 " fill="#FAFAFA" style="stroke:#181818;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="162" x="228" y="201.9984">Ce service en arri&#232;re-plan</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="174" x="228" y="217.3089">assure la publication fiable.</text></g><!--link OrdersController to Outbox (Static List)--><g id="link_OrdersController_Outbox (Static List)"><path d="M501.33,87.96 C484.32,105.57 467.52,130.45 480.5,151.49 C488.24,164.05 494.8213,170.7119 507.7113,178.0819 " fill="none" id="OrdersController-to-Outbox (Static List)" style="stroke:#181818;stroke-width:1.0;"/><polygon fill="#181818" points="512.92,181.06,507.0924,173.1203,508.5794,178.5782,503.1215,180.0653,512.92,181.06" style="stroke:#181818;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="99" x="481.5" y="140.5584">Ajoute Message</text></g><!--link RabbitMqRelayService to Outbox (Static List)--><g id="link_RabbitMqRelayService_Outbox (Static List)"><path d="M701.63,87.94 C688.63,97.19 673.95,108.32 661.5,119.49 C639.97,138.81 621.8277,158.9215 606.8877,176.5615 " fill="none" id="RabbitMqRelayService-to-Outbox (Static List)" style="stroke:#181818;stroke-width:1.0;stroke-dasharray:7.0,7.0;"/><polygon fill="#181818" points="603.01,181.14,611.879,176.8573,606.2415,177.3245,605.7743,171.687,603.01,181.14" style="stroke:#181818;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="81" x="662.5" y="140.5584">Lit Messages</text></g><!--link RabbitMqRelayService to RabbitMQ--><g id="link_RabbitMqRelayService_RabbitMQ"><path d="M742.18,87.81 C749.8,113.56 760.4974,149.6866 768.1174,175.4366 " fill="none" id="RabbitMqRelayService-to-RabbitMQ" style="stroke:#181818;stroke-width:1.0;"/><polygon fill="#181818" points="769.82,181.19,771.1018,171.4249,768.4012,176.3955,763.4306,173.695,769.82,181.19" style="stroke:#181818;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="110" x="761.88" y="140.5584">Publie &#201;v&#233;nement</text></g><!--link OrderEventListener to RabbitMQ--><g id="link_OrderEventListener_RabbitMQ"><path d="M972.52,87.82 C948.53,106.04 913.2,131.78 880.5,151.49 C863.02,162.03 848.5347,169.7334 830.8747,178.4134 " fill="none" id="OrderEventListener-to-RabbitMQ" style="stroke:#181818;stroke-width:1.0;"/><polygon fill="#181818" points="825.49,181.06,835.3315,180.6799,829.9773,178.8545,831.8027,173.5002,825.49,181.06" style="stroke:#181818;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="72" x="947.28" y="133.0584">S'abonne et</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="108" x="929.28" y="148.3689">re&#231;oit &#201;v&#233;nement</text></g><!--link RabbitMqRelayService to N2--><g id="link_RabbitMqRelayService_N2"><path d="M690.6,87.89 C670.58,96.9 646.38,106.34 623.5,111.49 C555.77,126.74 534.14,100.02 467.5,119.49 C421.1,133.05 373.6,163.66 345.33,184 " fill="none" id="RabbitMqRelayService-N2" style="stroke:#181818;stroke-width:1.0;stroke-dasharray:7.0,7.0;"/></g><!--SRC=[VP4nJiD044LxdsBa1YXY2KeA91JH9H3YahWOEmCiMS-QsR55X3W09u6SmnTZxHY8KCYMytVV_F_NhmnNA5X2wTWLZ-9A0fMQegZ2OeKF1F6DB4bIaiOK5CDh1E7SzKC_TgpYh2N9O3Iw2EDQS_S2nwcYcW8cnkj91kTm-UHg9PYIzu7P8xQSEUQvqUdpd2okXoKP9Ca1riJeDyWVWlI61kcsUpYhSsi8slUctJ2Ln1gzxUISuRgRxKrwrGIbSq3yatKNdHvXxfW9I1Sir7wuOFBF8dQXWNX2yDiQIBkf72yNRCgotImDQdyTi8OYU6LDOa0FrwVHdiQJf1C6xfZ0Rvq3CQ28QJ-5HfL5NZ1wNmk1HQYw3efGg6EuDvXR6ZQSHV_-HH2_0000]--></g></svg></div><p id="-gf6idg_162">F&eacute;licitations ! Vous avez mis en &oelig;uvre un flux de communication asynchrone complet et d&eacute;coupl&eacute;. Vous avez touch&eacute; du doigt la puissance des architectures &eacute;v&eacute;nementielles et mis en place les briques fondamentales pour des syst&egrave;mes distribu&eacute;s scalables et r&eacute;silients.</p></div></div></section></section><div class="last-modified">04 septembre 2025</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="005-04-eventual-consistency-pattern.html" class="navigation-links__prev">Patterns pour la Coh&eacute;rence &Eacute;ventuelle</a><a href="005-06-conclusion.html" class="navigation-links__next">Module 5 : Conclusion</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.js"></script></body></html>

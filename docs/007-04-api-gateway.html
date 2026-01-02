@@ -1,0 +1,127 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-01-02T16:43:36.081502"><title>API Gateway pour la Centralisation de la S&eacute;curit&eacute; | dotNET microservices</title><script type="application/json" id="virtual-toc-data">[{"id":"l-analogie-du-grand-hall-d-accueil-d-une-entreprise","level":0,"title":"L\u0027analogie du grand hall d\u0027accueil d\u0027une entreprise","anchor":"#l-analogie-du-grand-hall-d-accueil-d-une-entreprise"},{"id":"r-les-et-responsabilit-s-d-une-api-gateway","level":0,"title":"Rôles et responsabilités d\u0027une API Gateway","anchor":"#r-les-et-responsabilit-s-d-une-api-gateway"},{"id":"yarp-yet-another-reverse-proxy","level":0,"title":"YARP : \"Yet Another Reverse Proxy\"","anchor":"#yarp-yet-another-reverse-proxy"},{"id":"centraliser-la-validation-jwt-dans-la-gateway","level":0,"title":"Centraliser la validation JWT dans la Gateway","anchor":"#centraliser-la-validation-jwt-dans-la-gateway"},{"id":"exercice-24-prot-ger-une-route-via-la-gateway","level":0,"title":"Exercice 24 : Protéger une route via la Gateway","anchor":"#exercice-24-prot-ger-une-route-via-la-gateway"},{"id":"conclusion-de-ce-chapitre-et-du-module","level":0,"title":"Conclusion de ce chapitre et du module","anchor":"#conclusion-de-ce-chapitre-et-du-module"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="API Gateway pour la Centralisation de la S&eacute;curit&eacute; | dotNET microservices"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="dotNET microservices Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/007-04-api-gateway.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="API Gateway pour la Centralisation de la S&eacute;curit&eacute; | dotNET microservices"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/007-04-api-gateway.html#webpage",
+    "url": "writerside-documentation/007-04-api-gateway.html",
+    "name": "API Gateway pour la Centralisation de la S&eacute;curit&eacute; | dotNET microservices",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "dotNET microservices Help"
+}</script><!-- End Schema.org --></head><body data-id="007-04-api-gateway" data-main-title="API Gateway pour la Centralisation de la Sécurité" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="007-00-secutity.md|Module 7 : Sécurité des Microservices"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>dotNET microservices  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="007-04-api-gateway" id="007-04-api-gateway.md">API Gateway pour la Centralisation de la Sécurité</h1><p id="ny85mk_3">Nous avons maintenant des microservices s&eacute;curis&eacute;s. Chaque service qui expose une API publique sait comment valider un jeton JWT. C'est bien, mais cela pr&eacute;sente quelques inconv&eacute;nients :</p><ul class="list _bullet" id="ny85mk_4"><li class="list__item" id="ny85mk_12"><p id="ny85mk_15"><span class="control" id="ny85mk_16">Duplication de code :</span> Chaque service doit contenir la logique de configuration de l'authentification JWT. Si nous voulons changer la mani&egrave;re de valider les jetons, nous devons le faire dans chaque service.</p></li><li class="list__item" id="ny85mk_13"><p id="ny85mk_17"><span class="control" id="ny85mk_18">Surface d'attaque &eacute;largie :</span> Chaque microservice est potentiellement expos&eacute; sur Internet, ce qui multiplie les points d'entr&eacute;e &agrave; s&eacute;curiser et &agrave; surveiller.</p></li><li class="list__item" id="ny85mk_14"><p id="ny85mk_19"><span class="control" id="ny85mk_20">Complexit&eacute; pour le client :</span> L'application cliente doit conna&icirc;tre l'adresse de chaque microservice (<code class="code" id="ny85mk_21">catalog.api.com</code>, <code class="code" id="ny85mk_22">orders.api.com</code>, etc.). Si nous ajoutons ou renommons un service, le client doit &ecirc;tre mis &agrave; jour.</p></li></ul><p id="ny85mk_5">Pour r&eacute;soudre ces probl&egrave;mes, on introduit un pattern fondamental dans l'architecture microservices : l' <span class="control" id="ny85mk_23">API Gateway</span>.</p><section class="chapter"><h2 id="l-analogie-du-grand-hall-d-accueil-d-une-entreprise" data-toc="l-analogie-du-grand-hall-d-accueil-d-une-entreprise">L'analogie du grand hall d'accueil d'une entreprise</h2><p id="ny85mk_24">Imaginez une grande entreprise avec de nombreux d&eacute;partements (Ventes, Marketing, RH...).</p><ul class="list _bullet" id="ny85mk_25"><li class="list__item" id="ny85mk_27"><p id="ny85mk_29"><span class="control" id="ny85mk_30">Sans API Gateway :</span> Pour parler aux RH, vous devez conna&icirc;tre le num&eacute;ro de leur &eacute;tage et de leur bureau. Pour parler aux Ventes, il vous faut un autre num&eacute;ro d'&eacute;tage et de bureau. C'est compliqu&eacute; et vous avez acc&egrave;s &agrave; tous les couloirs.</p></li><li class="list__item" id="ny85mk_28"><p id="ny85mk_31"><span class="control" id="ny85mk_33">Avec une API Gateway :</span> Il y a un <span class="control" id="ny85mk_34">grand hall d'accueil</span> &agrave; l'entr&eacute;e du b&acirc;timent. C'est le seul point d'entr&eacute;e. Vous vous pr&eacute;sentez &agrave; la r&eacute;ception.</p><ul class="list _bullet" id="ny85mk_32"><li class="list__item" id="ny85mk_35"><p id="ny85mk_38"><span class="control" id="ny85mk_39">Point d'entr&eacute;e unique et Routage :</span> Vous dites &quot;Je voudrais parler aux RH&quot;. Le r&eacute;ceptionniste sait o&ugrave; se trouvent les RH et vous dirige vers le bon ascenseur.</p></li><li class="list__item" id="ny85mk_36"><p id="ny85mk_40"><span class="control" id="ny85mk_41">S&eacute;curit&eacute; centralis&eacute;e :</span> C'est &agrave; la r&eacute;ception qu'on v&eacute;rifie votre identit&eacute; et votre badge visiteur, une seule fois. Une fois &agrave; l'int&eacute;rieur, les d&eacute;partements peuvent faire confiance au fait que vous avez &eacute;t&eacute; contr&ocirc;l&eacute; &agrave; l'entr&eacute;e.</p></li><li class="list__item" id="ny85mk_37"><p id="ny85mk_42"><span class="control" id="ny85mk_43">Fonctions transversales :</span> La r&eacute;ception g&egrave;re aussi d'autres choses pour tout le monde : la limitation du nombre de visiteurs (<code class="code" id="ny85mk_44">Rate Limiting</code>), le scan des bagages (<code class="code" id="ny85mk_45">s&eacute;curit&eacute;</code>), et peut-&ecirc;tre m&ecirc;me la traduction si vous parlez une langue &eacute;trang&egrave;re (<code class="code" id="ny85mk_46">transformation de requ&ecirc;tes</code>).</p></li></ul></li></ul><p id="ny85mk_26">Une API Gateway est ce hall d'accueil pour vos microservices.</p></section><section class="chapter"><h2 id="r-les-et-responsabilit-s-d-une-api-gateway" data-toc="r-les-et-responsabilit-s-d-une-api-gateway">R&ocirc;les et responsabilit&eacute;s d'une API Gateway</h2><p id="ny85mk_47">Une API Gateway est un serveur qui agit comme <span class="control" id="ny85mk_49">proxy inverse</span>: il accepte toutes les requ&ecirc;tes API des clients, puis les route vers le microservice appropri&eacute;. Elle peut aussi effectuer des t&acirc;ches transversales :</p><ul class="list _bullet" id="ny85mk_48"><li class="list__item" id="ny85mk_50"><p id="ny85mk_55"><span class="control" id="ny85mk_56">Routage (Routing) :</span> Sa fonction premi&egrave;re. Une requ&ecirc;te <code class="code" id="ny85mk_57">GET /api/products</code> est rout&eacute;e vers le <code class="code" id="ny85mk_58">CatalogService</code>. Une requ&ecirc;te <code class="code" id="ny85mk_59">POST /api/orders</code> est rout&eacute;e vers le <code class="code" id="ny85mk_60">OrderService</code>.</p></li><li class="list__item" id="ny85mk_51"><p id="ny85mk_61"><span class="control" id="ny85mk_62">Authentification et Autorisation :</span> Elle peut <span class="control" id="ny85mk_63">centraliser la validation des jetons JWT</span>. Les services en aval peuvent alors faire confiance aux requ&ecirc;tes qui leur parviennent, ou recevoir les informations de l'utilisateur dans des en-t&ecirc;tes HTTP fiables.</p></li><li class="list__item" id="ny85mk_52"><p id="ny85mk_64"><span class="control" id="ny85mk_65">Limitation de d&eacute;bit (Rate Limiting) :</span> Prot&eacute;ger vos services contre les abus en limitant le nombre de requ&ecirc;tes par client sur une p&eacute;riode donn&eacute;e.</p></li><li class="list__item" id="ny85mk_53"><p id="ny85mk_66"><span class="control" id="ny85mk_67">Gestion des CORS :</span> Centraliser la configuration des Cross-Origin Resource Sharing.</p></li><li class="list__item" id="ny85mk_54"><p id="ny85mk_68"><span class="control" id="ny85mk_69">Agr&eacute;gation de requ&ecirc;tes :</span> Parfois, un client a besoin d'informations provenant de plusieurs services. L'API Gateway peut exposer un endpoint unique qui, en interne, appelle plusieurs microservices et agr&egrave;ge leurs r&eacute;ponses en une seule.</p></li></ul></section><section class="chapter"><h2 id="yarp-yet-another-reverse-proxy" data-toc="yarp-yet-another-reverse-proxy">YARP : &quot;Yet Another Reverse Proxy&quot;</h2><p id="ny85mk_70">Il existe de nombreuses solutions d'API Gateway (Ocelot, Kong, Tyk...). Pour l'&eacute;cosyst&egrave;me .NET, Microsoft a d&eacute;velopp&eacute; et maintient un projet open-source tr&egrave;s performant et flexible : <span class="control" id="ny85mk_74">YARP</span>.</p><p id="ny85mk_71">YARP n'est pas une &quot;bo&icirc;te noire&quot;, mais une biblioth&egrave;que que vous ajoutez &agrave; une application ASP.NET Core standard. Cela la transforme en un proxy inverse hautement configurable. Sa configuration se fait principalement via le fichier <code class="code" id="ny85mk_75">appsettings.json</code>.</p><section class="procedure-steps"><h3 id="ny85mk_72" data-toc="ny85mk_72">Mise en place d'une API Gateway avec YARP</h3><ol class="list _decimal" id="ny85mk_76" type="1"><li class="list__item" id="ny85mk_77"><p id="ny85mk_81"><span class="control" id="ny85mk_83">Cr&eacute;ez un nouveau projet ASP.NET Core</span> Nous allons cr&eacute;er un service d&eacute;di&eacute; pour la Gateway.</p><div class="code-block" data-lang="bash">
+# Dans le dossier src
+dotnet new webapi -n ApiGateway
+# Ajoutez-le à la solution
+dotnet sln add src/ApiGateway/ApiGateway.csproj
+</div></li><li class="list__item" id="ny85mk_78"><p id="ny85mk_84"><span class="control" id="ny85mk_86">Installez le paquet NuGet de YARP</span> Dans le projet <code class="code" id="ny85mk_87">ApiGateway</code>:</p><div class="code-block" data-lang="bash">
+dotnet add package Yarp.ReverseProxy
+</div></li><li class="list__item" id="ny85mk_79"><p id="ny85mk_88"><span class="control" id="ny85mk_91">Configurez YARP dans <code class="code" id="ny85mk_92">appsettings.json</code></span> C'est ici que nous d&eacute;finissons les r&egrave;gles de routage.</p><div class="code-block" data-lang="json">
+// src/ApiGateway/appsettings.json
+{
+  &quot;Logging&quot;: { ... },
+  &quot;AllowedHosts&quot;: &quot;*&quot;,
+  &quot;ReverseProxy&quot;: {
+    &quot;Routes&quot;: {
+      &quot;catalog-route&quot;: {
+        &quot;ClusterId&quot;: &quot;catalog-cluster&quot;,
+        &quot;Match&quot;: {
+          &quot;Path&quot;: &quot;/catalog-api/{**catch-all}&quot;
+        },
+        &quot;Transforms&quot;: [
+          { &quot;PathPattern&quot;: &quot;/api/{**catch-all}&quot; }
+        ]
+      },
+      &quot;orders-route&quot;: {
+        &quot;ClusterId&quot;: &quot;orders-cluster&quot;,
+        &quot;Match&quot;: {
+          &quot;Path&quot;: &quot;/orders-api/{**catch-all}&quot;
+        },
+         &quot;Transforms&quot;: [
+          { &quot;PathPattern&quot;: &quot;/api/{**catch-all}&quot; }
+        ]
+      }
+    },
+    &quot;Clusters&quot;: {
+      &quot;catalog-cluster&quot;: {
+        &quot;Destinations&quot;: {
+          &quot;destination1&quot;: {
+            &quot;Address&quot;: &quot;http://localhost:5001&quot;
+          }
+        }
+      },
+      &quot;orders-cluster&quot;: {
+        &quot;Destinations&quot;: {
+          &quot;destination1&quot;: {
+            &quot;Address&quot;: &quot;http://localhost:5002&quot;
+          }
+        }
+      }
+    }
+  }
+}
+</div><ul class="list _bullet" id="ny85mk_90"><li class="list__item" id="ny85mk_93"><p id="ny85mk_96"><span class="control" id="ny85mk_97">Routes :</span> D&eacute;finit comment une requ&ecirc;te entrante (<code class="code" id="ny85mk_98">Match</code>) est associ&eacute;e &agrave; un &quot;Cluster&quot;.</p></li><li class="list__item" id="ny85mk_94"><p id="ny85mk_99"><span class="control" id="ny85mk_100">Clusters :</span> Un groupe d'une ou plusieurs destinations (instances de microservices) o&ugrave; la requ&ecirc;te peut &ecirc;tre envoy&eacute;e.</p></li><li class="list__item" id="ny85mk_95"><p id="ny85mk_101"><span class="control" id="ny85mk_102">Transforms :</span> Permet de r&eacute;&eacute;crire l'URL avant de l'envoyer au service de destination. Ici, on transforme <code class="code" id="ny85mk_103">/catalog-api/products</code> en <code class="code" id="ny85mk_104">/api/products</code>.</p></li></ul></li><li class="list__item" id="ny85mk_80"><p id="ny85mk_105"><span class="control" id="ny85mk_107">Configurez YARP dans <code class="code" id="ny85mk_108">Program.cs</code></span></p><div class="code-block" data-lang="csharp">
+// src/ApiGateway/Program.cs
+var builder = WebApplication.CreateBuilder(args);
+
+// 1. Récupère la configuration de YARP depuis appsettings.json
+builder.Services.AddReverseProxy()
+    .LoadFromConfig(builder.Configuration.GetSection(&quot;ReverseProxy&quot;));
+
+var app = builder.Build();
+
+// 2. Ajoute le middleware YARP au pipeline de requêtes
+app.MapReverseProxy();
+
+app.Run();
+</div></li></ol><ol class="list _decimal"></ol></section><p id="ny85mk_73">Si vous lancez maintenant votre <code class="code" id="ny85mk_109">ApiGateway</code> (par exemple sur le port 5000), le <code class="code" id="ny85mk_110">CatalogService</code> (5001) et le <code class="code" id="ny85mk_111">OrderService</code> (5002), vous pouvez faire une requ&ecirc;te <code class="code" id="ny85mk_112">GET http://localhost:5000/catalog-api/products</code>. YARP va l'intercepter et la router vers <code class="code" id="ny85mk_113">http://localhost:5001/api/products</code>!</p></section><section class="chapter"><h2 id="centraliser-la-validation-jwt-dans-la-gateway" data-toc="centraliser-la-validation-jwt-dans-la-gateway">Centraliser la validation JWT dans la Gateway</h2><p id="ny85mk_114">Le v&eacute;ritable avantage appara&icirc;t lorsque nous d&eacute;pla&ccedil;ons la logique d'authentification dans la Gateway.</p><ol class="list _decimal" id="ny85mk_115" type="1"><li class="list__item" id="ny85mk_116"><p id="ny85mk_119"><span class="control" id="ny85mk_120">Ajoutez la configuration d'authentification JWT</span> au <code class="code" id="ny85mk_121">Program.cs</code> de l' <span class="control" id="ny85mk_122">ApiGateway</span>.</p></li><li class="list__item" id="ny85mk_117"><p id="ny85mk_123">Dans <code class="code" id="ny85mk_125">appsettings.json</code>, ajoutez la directive <code class="code" id="ny85mk_126">AuthorizationPolicy</code> &agrave; vos routes pour indiquer qu'elles doivent &ecirc;tre prot&eacute;g&eacute;es.</p><div class="code-block" data-lang="json">
+&quot;catalog-route&quot;: {
+  &quot;ClusterId&quot;: &quot;catalog-cluster&quot;,
+  &quot;AuthorizationPolicy&quot;: &quot;default&quot;, // Applique la politique d'auth par défaut
+  &quot;Match&quot;: { ... }
+}
+</div></li><li class="list__item" id="ny85mk_118"><p id="ny85mk_127"><span class="control" id="ny85mk_128">Supprimez la validation JWT</span> des services en aval (<code class="code" id="ny85mk_129">CatalogService</code>, <code class="code" id="ny85mk_130">OrderService</code>). Ils n'ont plus besoin de le faire. Ils peuvent maintenant op&eacute;rer dans un r&eacute;seau de confiance derri&egrave;re la Gateway.</p></li></ol></section><section class="chapter"><h2 id="exercice-24-prot-ger-une-route-via-la-gateway" data-toc="exercice-24-prot-ger-une-route-via-la-gateway">Exercice 24 : Prot&eacute;ger une route via la Gateway</h2><p id="ny85mk_131"><span class="control" id="ny85mk_134">Votre t&acirc;che :</span></p><ol class="list _decimal" id="ny85mk_132" type="1"><li class="list__item" id="ny85mk_135"><p id="ny85mk_140">Mettez en place le projet <code class="code" id="ny85mk_141">ApiGateway</code> avec YARP comme d&eacute;crit ci-dessus. Configurez-le pour &eacute;couter sur le port <code class="code" id="ny85mk_142">5000</code>.</p></li><li class="list__item" id="ny85mk_136"><p id="ny85mk_143">Ajoutez la configuration d'authentification JWT (comme dans le chapitre pr&eacute;c&eacute;dent) au <code class="code" id="ny85mk_144">Program.cs</code> de l'**ApiGateway **. N'oubliez pas le secret dans son <code class="code" id="ny85mk_145">appsettings.json</code>.</p></li><li class="list__item" id="ny85mk_137"><p id="ny85mk_146">Modifiez la configuration YARP pour que la route <code class="code" id="ny85mk_147">orders-route</code> requi&egrave;re une authentification, mais que <code class="code" id="ny85mk_148">catalog-route</code> reste publique.</p></li><li class="list__item" id="ny85mk_138"><p id="ny85mk_149">Retirez l'attribut <code class="code" id="ny85mk_150">[Authorize]</code> du <code class="code" id="ny85mk_151">ProductsController</code> dans le <code class="code" id="ny85mk_152">CatalogService</code>.</p></li><li class="list__item" id="ny85mk_139"><p id="ny85mk_153">Testez :</p><ul class="list _bullet" id="ny85mk_154"><li class="list__item" id="ny85mk_155"><p id="ny85mk_157">Un appel &agrave; <code class="code" id="ny85mk_158">GET http://localhost:5000/catalog-api/products</code> doit fonctionner sans jeton.</p></li><li class="list__item" id="ny85mk_156"><p id="ny85mk_159">Un appel &agrave; <code class="code" id="ny85mk_160">POST http://localhost:5000/orders-api/orders</code> doit &eacute;chouer avec une erreur <code class="code" id="ny85mk_161">401 Unauthorized</code> si vous n'envoyez pas un jeton JWT valide.</p></li></ul></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-24" data-toc="correction-exercice-24">Correction exercice 24</h3></div><div class="collapse__content"><ol class="list _decimal" id="ny85mk_162" type="1"><li class="list__item" id="ny85mk_163"><p id="ny85mk_166"><span class="control" id="ny85mk_168">Configuration <code class="code" id="ny85mk_169">appsettings.json</code> de l'ApiGateway</span>: Le secret JWT est ajout&eacute; et la politique d'autorisation est appliqu&eacute;e &agrave; la route des commandes.</p><div class="code-block" data-lang="json">
+{
+  &quot;Jwt&quot;: { &quot;Key&quot;: &quot;UnSecretTresLongEtTresSecurisePourLaGateway&quot; },
+  &quot;ReverseProxy&quot;: {
+    &quot;Routes&quot;: {
+      &quot;catalog-route&quot;: {
+        &quot;ClusterId&quot;: &quot;catalog-cluster&quot;,
+        &quot;Match&quot;: { &quot;Path&quot;: &quot;/catalog-api/{**catch-all}&quot; },
+        &quot;Transforms&quot;: [{ &quot;PathPattern&quot;: &quot;/api/{**catch-all}&quot; }]
+      },
+      &quot;orders-route&quot;: {
+        &quot;ClusterId&quot;: &quot;orders-cluster&quot;,
+        &quot;AuthorizationPolicy&quot;: &quot;default&quot;, // &lt;-- Protection de la route
+        &quot;Match&quot;: { &quot;Path&quot;: &quot;/orders-api/{**catch-all}&quot; },
+        &quot;Transforms&quot;: [{ &quot;PathPattern&quot;: &quot;/api/{**catch-all}&quot; }]
+      }
+    },
+    &quot;Clusters&quot;: { ... }
+  }
+}
+</div></li><li class="list__item" id="ny85mk_164"><p id="ny85mk_170"><span class="control" id="ny85mk_172">Configuration <code class="code" id="ny85mk_173">Program.cs</code> de l'ApiGateway</span>:</p><div class="code-block" data-lang="csharp">
+// ...
+// Configuration de YARP
+builder.Services.AddReverseProxy()
+    .LoadFromConfig(builder.Configuration.GetSection(&quot;ReverseProxy&quot;));
+
+// Configuration de l'authentification JWT (code du chapitre 7.3)
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(...);
+
+// ...
+var app = builder.Build();
+
+// L'ordre est important !
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapReverseProxy();
+
+app.Run();
+</div></li><li class="list__item" id="ny85mk_165"><p id="ny85mk_174">Les tests devraient confirmer que la Gateway bloque bien les appels non authentifi&eacute;s vers <code class="code" id="ny85mk_175">orders-api</code> tout en laissant passer ceux vers <code class="code" id="ny85mk_176">catalog-api</code>.</p></li></ol></div></div></section></section><section class="chapter"><h2 id="conclusion-de-ce-chapitre-et-du-module" data-toc="conclusion-de-ce-chapitre-et-du-module">Conclusion de ce chapitre et du module</h2><p id="ny85mk_177">L'API Gateway est un composant strat&eacute;gique de votre architecture. Elle simplifie la vie de vos applications clientes et de vos d&eacute;veloppeurs de services en cr&eacute;ant un point d'entr&eacute;e unique et en centralisant les pr&eacute;occupations transversales comme la s&eacute;curit&eacute;. Avec YARP, vous disposez d'un outil puissant et flexible pour mettre en place ce pattern dans l' &eacute;cosyst&egrave;me .NET.</p><p id="ny85mk_178">Vous avez maintenant une vision compl&egrave;te de la s&eacute;curisation de vos microservices :</p><ul class="list _bullet" id="ny85mk_179"><li class="list__item" id="ny85mk_181"><p id="ny85mk_185">Vous comprenez la diff&eacute;rence entre <span class="control" id="ny85mk_186">Authentification</span> et <span class="control" id="ny85mk_187">Autorisation</span>.</p></li><li class="list__item" id="ny85mk_182"><p id="ny85mk_188">Vous connaissez les r&ocirc;les d' <span class="control" id="ny85mk_189">OAuth2</span> et <span class="control" id="ny85mk_190">OIDC</span>.</p></li><li class="list__item" id="ny85mk_183"><p id="ny85mk_191">Vous savez manipuler et valider des <span class="control" id="ny85mk_192">JWTs</span>.</p></li><li class="list__item" id="ny85mk_184"><p id="ny85mk_193">Et vous savez comment <span class="control" id="ny85mk_194">centraliser</span> tout cela avec une <span class="control" id="ny85mk_195">API Gateway</span>.</p></li></ul><p id="ny85mk_180">Votre syst&egrave;me est non seulement observable et r&eacute;silient, mais il est maintenant aussi s&eacute;curis&eacute;. Vous &ecirc;tes pr&ecirc;t &agrave; aborder la phase finale : comment empaqueter et d&eacute;ployer tout cela.</p></section><div class="last-modified">04 septembre 2025</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="007-03-jwt.html" class="navigation-links__prev">JSON Web Tokens (JWT)</a><a href="007-05-tp-7.html" class="navigation-links__next">TP 7 : S&eacute;curisation avec JWT et API Gateway (YARP)</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.js"></script></body></html>

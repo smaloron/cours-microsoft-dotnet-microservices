@@ -1,0 +1,112 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-01-02T16:43:36.168325"><title>Orchestration Locale avec Docker Compose | dotNET microservices</title><script type="application/json" id="virtual-toc-data">[{"id":"qu-est-ce-que-docker-compose","level":0,"title":"Qu\u0027est-ce que Docker Compose ?","anchor":"#qu-est-ce-que-docker-compose"},{"id":"la-magie-du-r-seau-docker-compose","level":0,"title":"La Magie du Réseau Docker Compose","anchor":"#la-magie-du-r-seau-docker-compose"},{"id":"cr-ation-de-notre-fichier-docker-compose-yml","level":0,"title":"Création de notre fichier docker-compose.yml","anchor":"#cr-ation-de-notre-fichier-docker-compose-yml"},{"id":"les-commandes-cl-s-de-docker-compose","level":0,"title":"Les Commandes Clés de Docker Compose","anchor":"#les-commandes-cl-s-de-docker-compose"},{"id":"exercice-26-ajouter-l-api-gateway-au-compose","level":0,"title":"Exercice 26 : Ajouter l\u0027API Gateway au Compose","anchor":"#exercice-26-ajouter-l-api-gateway-au-compose"},{"id":"conclusion-de-ce-chapitre","level":0,"title":"Conclusion de ce chapitre","anchor":"#conclusion-de-ce-chapitre"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Orchestration Locale avec Docker Compose | dotNET microservices"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="dotNET microservices Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/008-02-docker-compose.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Orchestration Locale avec Docker Compose | dotNET microservices"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/008-02-docker-compose.html#webpage",
+    "url": "writerside-documentation/008-02-docker-compose.html",
+    "name": "Orchestration Locale avec Docker Compose | dotNET microservices",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "dotNET microservices Help"
+}</script><!-- End Schema.org --></head><body data-id="008-02-docker-compose" data-main-title="Orchestration Locale avec Docker Compose" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="008-00-local-deployment.md|Module 8 : Déploiement Local avec Docker Compose et CI/CD"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>dotNET microservices  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="008-02-docker-compose" id="008-02-docker-compose.md">Orchestration Locale avec Docker Compose</h1><p id="-t2u4r_3">Nous avons r&eacute;ussi &agrave; &quot;dockeriser&quot; nos services individuellement. C'est une grande avanc&eacute;e. Mais pour lancer notre application compl&egrave;te, nous devons toujours :</p><ol class="list _decimal" id="-t2u4r_4" type="1"><li class="list__item" id="-t2u4r_12"><p id="-t2u4r_17">Lancer manuellement le conteneur <code class="code" id="-t2u4r_18">rabbitmq</code>.</p></li><li class="list__item" id="-t2u4r_13"><p id="-t2u4r_19">Lancer manuellement le conteneur <code class="code" id="-t2u4r_20">jaeger</code>.</p></li><li class="list__item" id="-t2u4r_14"><p id="-t2u4r_21">Lancer manuellement le conteneur <code class="code" id="-t2u4r_22">prometheus</code>.</p></li><li class="list__item" id="-t2u4r_15"><p id="-t2u4r_23">Lancer manuellement le conteneur <code class="code" id="-t2u4r_24">catalog-service</code>.</p></li><li class="list__item" id="-t2u4r_16"><p id="-t2u4r_25">Lancer manuellement le conteneur <code class="code" id="-t2u4r_26">order-service</code>. ... et ainsi de suite.</p></li></ol><p id="-t2u4r_5">De plus, nous avons vu dans l'exercice pr&eacute;c&eacute;dent que la communication entre conteneurs n'est pas triviale. L'adresse <code class="code" id="-t2u4r_27">localhost</code> ne fonctionne plus comme avant. Nous avons besoin d'un outil pour d&eacute;finir, configurer et lancer notre application <span class="control" id="-t2u4r_28">multi-conteneurs</span> comme une seule unit&eacute;. Cet outil, pour le d&eacute;veloppement local et les environnements simples, est <span class="control" id="-t2u4r_29">Docker Compose</span>.</p><section class="chapter"><h2 id="qu-est-ce-que-docker-compose" data-toc="qu-est-ce-que-docker-compose">Qu'est-ce que Docker Compose ?</h2><p id="-t2u4r_30">Docker Compose est un outil qui utilise un fichier de configuration au format <span class="control" id="-t2u4r_34">YAML</span> (g&eacute;n&eacute;ralement <code class="code" id="-t2u4r_35">docker-compose.yml</code>) pour d&eacute;finir tous les <span class="control" id="-t2u4r_36">services</span> qui composent votre application. Un &quot;service&quot; dans Docker Compose correspond &agrave; un conteneur.</p><p id="-t2u4r_31">Avec un seul fichier, vous pouvez d&eacute;finir :</p><ul class="list _bullet" id="-t2u4r_32"><li class="list__item" id="-t2u4r_37"><p id="-t2u4r_43">Quelles images Docker utiliser pour chaque service.</p></li><li class="list__item" id="-t2u4r_38"><p id="-t2u4r_44">Comment les construire si elles n'existent pas (en utilisant nos <code class="code" id="-t2u4r_45">Dockerfile</code>).</p></li><li class="list__item" id="-t2u4r_39"><p id="-t2u4r_46">Quels ports mapper.</p></li><li class="list__item" id="-t2u4r_40"><p id="-t2u4r_47">Quelles variables d'environnement passer.</p></li><li class="list__item" id="-t2u4r_41"><p id="-t2u4r_48">Quels volumes de donn&eacute;es monter.</p></li><li class="list__item" id="-t2u4r_42"><p id="-t2u4r_49">Et surtout, comment les services sont <span class="control" id="-t2u4r_50">connect&eacute;s via un r&eacute;seau virtuel</span>.</p></li></ul><p id="-t2u4r_33">Une fois ce fichier d&eacute;fini, une seule commande magique, <code class="code" id="-t2u4r_51">docker-compose up</code>, suffit pour tout d&eacute;marrer. Une autre, <code class="code" id="-t2u4r_52">docker-compose down</code>, suffit pour tout arr&ecirc;ter et nettoyer.</p></section><section class="chapter"><h2 id="la-magie-du-r-seau-docker-compose" data-toc="la-magie-du-r-seau-docker-compose">La Magie du R&eacute;seau Docker Compose</h2><p id="-t2u4r_53">Quand vous lancez <code class="code" id="-t2u4r_57">docker-compose up</code>, Docker Compose fait quelque chose de tr&egrave;s intelligent : il cr&eacute;e un <span class="control" id="-t2u4r_58">r&eacute;seau virtuel priv&eacute;</span> pour votre application. Tous les conteneurs d&eacute;finis dans votre fichier <code class="code" id="-t2u4r_59">docker-compose.yml</code> sont automatiquement attach&eacute;s &agrave; ce r&eacute;seau.</p><p id="-t2u4r_54">&Agrave; l'int&eacute;rieur de ce r&eacute;seau, chaque service peut communiquer avec les autres en utilisant simplement son **nom de service ** comme nom d'h&ocirc;te (hostname).</p><ul class="list _bullet" id="-t2u4r_55"><li class="list__item" id="-t2u4r_60"><p id="-t2u4r_61">Depuis le conteneur <code class="code" id="-t2u4r_62">order-service</code>, si vous voulez appeler le <code class="code" id="-t2u4r_63">catalog-service</code>, vous n'utiliserez plus <code class="code" id="-t2u4r_64">http://localhost:5001</code>, mais <code class="code" id="-t2u4r_65">http://catalog-service:8080</code>.</p></li></ul><p id="-t2u4r_56">Docker g&egrave;re la r&eacute;solution DNS interne pour vous. C'est ce qui r&eacute;sout notre probl&egrave;me de communication inter-conteneurs de mani&egrave;re &eacute;l&eacute;gante.</p></section><section class="chapter"><h2 id="cr-ation-de-notre-fichier-docker-compose-yml" data-toc="cr-ation-de-notre-fichier-docker-compose-yml">Cr&eacute;ation de notre fichier <code class="code" id="-t2u4r_69">docker-compose.yml</code></h2><p id="-t2u4r_67">Cr&eacute;ons un fichier <code class="code" id="-t2u4r_70">docker-compose.yml</code> &agrave; la <span class="control" id="-t2u4r_71">racine de notre solution</span> pour orchestrer notre &eacute;cosyst&egrave;me.</p><section class="procedure-steps"><h3 id="-t2u4r_68" data-toc="-t2u4r_68">Écriture du fichier Docker Compose</h3><ol class="list _decimal" id="-t2u4r_72" type="1"><li class="list__item" id="-t2u4r_73"><p id="-t2u4r_76"><span class="control" id="-t2u4r_77">Cr&eacute;ez le fichier <code class="code" id="-t2u4r_80">docker-compose.yml</code></span> &Agrave; la racine de votre projet (au m&ecirc;me niveau que le <code class="code" id="-t2u4r_78">.sln</code>), cr&eacute;ez un fichier <code class="code" id="-t2u4r_79">docker-compose.yml</code>.</p></li><li class="list__item" id="-t2u4r_74"><p id="-t2u4r_81"><span class="control" id="-t2u4r_83">Remplissez le fichier avec la d&eacute;finition des services</span> Le YAML est sensible &agrave; l'indentation, alors soyez prudent !</p><div class="code-block" data-lang="yaml">
+version: '3.8' # Spécifie la version du format de fichier
+
+services:
+  # --- Notre infrastructure ---
+  rabbitmq:
+    image: rabbitmq:3-management # Utilise une image publique de Docker Hub
+    container_name: rabbitmq
+    ports:
+      - &quot;5672:5672&quot;   # Port AMQP
+      - &quot;15672:15672&quot; # Port de l'UI de management
+    networks:
+      - microservices-network
+
+  # --- Nos microservices applicatifs ---
+  catalog-service:
+    container_name: catalog-service
+    build:
+      context: ./src/CatalogService # Le chemin vers le Dockerfile
+      dockerfile: Dockerfile
+    ports:
+      - &quot;5001:8080&quot; # Mappe le port 5001 de l'hôte au port 8080 du conteneur
+    environment:
+      # On peut surcharger la configuration ici
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Data Source=/app/data/catalog.db
+    volumes:
+      - ./data/catalog:/app/data # Monte un volume pour rendre la DB persistante
+    depends_on:
+      - rabbitmq # Ne démarre qu'après que RabbitMQ soit (probablement) prêt
+    networks:
+      - microservices-network
+
+  order-service:
+    container_name: order-service
+    build:
+      context: ./src/OrderService
+      dockerfile: Dockerfile
+    ports:
+      - &quot;5002:8080&quot;
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      # IMPORTANT : On utilise le nom du service Docker, pas localhost !
+      - CatalogServiceBaseUrl=http://catalog-service:8080 
+    depends_on:
+      - catalog-service
+      - rabbitmq
+    networks:
+      - microservices-network
+
+# Définit notre réseau personnalisé
+networks:
+  microservices-network:
+    driver: bridge
+</div></li><li class="list__item" id="-t2u4r_75"><p id="-t2u4r_84"><span class="control" id="-t2u4r_86">Adaptez le code pour utiliser la nouvelle URL</span> Dans le <code class="code" id="-t2u4r_87">Program.cs</code> du <code class="code" id="-t2u4r_88">OrderService</code>, nous avions cod&eacute; en dur <code class="code" id="-t2u4r_89">http://localhost:5001</code>. Nous devons maintenant lire cette URL depuis la configuration.</p><div class="code-block" data-lang="csharp">
+// src/OrderService/Program.cs
+
+// ...
+builder.Services.AddHttpClient&lt;CatalogServiceClient&gt;(client =&gt;
+{
+    // Lit l'URL depuis la configuration (appsettings ou variable d'environnement)
+    var baseUrl = builder.Configuration[&quot;CatalogServiceBaseUrl&quot;];
+    client.BaseAddress = new Uri(baseUrl!);
+})
+.AddPolicyHandler(...); // Les politiques Polly restent les mêmes
+</div></li></ol><ol class="list _decimal"></ol></section></section><section class="chapter"><h2 id="les-commandes-cl-s-de-docker-compose" data-toc="les-commandes-cl-s-de-docker-compose">Les Commandes Cl&eacute;s de Docker Compose</h2><p id="-t2u4r_90">Ouvrez un terminal &agrave; la racine de votre projet (l&agrave; o&ugrave; se trouve <code class="code" id="-t2u4r_92">docker-compose.yml</code>).</p><ul class="list _bullet" id="-t2u4r_91"><li class="list__item" id="-t2u4r_93"><p id="-t2u4r_97"><code class="code" id="-t2u4r_98">docker-compose up</code>: Construit les images si n&eacute;cessaire, cr&eacute;e et d&eacute;marre tous les conteneurs. Utilisez <code class="code" id="-t2u4r_99">-d</code> pour le mode d&eacute;tach&eacute;.</p></li><li class="list__item" id="-t2u4r_94"><p id="-t2u4r_100"><code class="code" id="-t2u4r_101">docker-compose down</code>: Arr&ecirc;te et supprime tous les conteneurs et le r&eacute;seau. Utilisez <code class="code" id="-t2u4r_102">-v</code> pour supprimer aussi les volumes.</p></li><li class="list__item" id="-t2u4r_95"><p id="-t2u4r_103"><code class="code" id="-t2u4r_104">docker-compose ps</code>: Liste les conteneurs en cours d'ex&eacute;cution pour cette application.</p></li><li class="list__item" id="-t2u4r_96"><p id="-t2u4r_105"><code class="code" id="-t2u4r_106">docker-compose logs -f [nom-du-service]</code>: Affiche les logs en direct d'un service sp&eacute;cifique (ex: <code class="code" id="-t2u4r_107">docker-compose logs -f order-service</code>).</p></li></ul></section><section class="chapter"><h2 id="exercice-26-ajouter-l-api-gateway-au-compose" data-toc="exercice-26-ajouter-l-api-gateway-au-compose">Exercice 26 : Ajouter l'API Gateway au Compose</h2><p id="-t2u4r_108">Notre <code class="code" id="-t2u4r_112">docker-compose.yml</code> est presque complet, mais il manque notre point d'entr&eacute;e : l'API Gateway.</p><p id="-t2u4r_109"><span class="control" id="-t2u4r_113">Votre t&acirc;che :</span></p><ol class="list _decimal" id="-t2u4r_110" type="1"><li class="list__item" id="-t2u4r_114"><p id="-t2u4r_119">Cr&eacute;ez un <code class="code" id="-t2u4r_120">Dockerfile</code> pour le projet <code class="code" id="-t2u4r_121">ApiGateway</code> (il sera tr&egrave;s simple).</p></li><li class="list__item" id="-t2u4r_115"><p id="-t2u4r_122">Ajoutez un nouveau service nomm&eacute; <code class="code" id="-t2u4r_123">api-gateway</code> &agrave; votre fichier <code class="code" id="-t2u4r_124">docker-compose.yml</code>.</p></li><li class="list__item" id="-t2u4r_116"><p id="-t2u4r_125">Ce service doit :</p><ul class="list _bullet" id="-t2u4r_126"><li class="list__item" id="-t2u4r_127"><p id="-t2u4r_130">Se construire &agrave; partir du <code class="code" id="-t2u4r_131">Dockerfile</code> de l' <code class="code" id="-t2u4r_132">ApiGateway</code>.</p></li><li class="list__item" id="-t2u4r_128"><p id="-t2u4r_133">Mapper le port <code class="code" id="-t2u4r_134">5000</code> de l'h&ocirc;te au port <code class="code" id="-t2u4r_135">8080</code> du conteneur.</p></li><li class="list__item" id="-t2u4r_129"><p id="-t2u4r_136">Faire partie du m&ecirc;me r&eacute;seau <code class="code" id="-t2u4r_137">microservices-network</code>.</p></li></ul></li><li class="list__item" id="-t2u4r_117"><p id="-t2u4r_138">Modifiez la configuration YARP dans l' <code class="code" id="-t2u4r_139">appsettings.json</code> de l' <code class="code" id="-t2u4r_140">ApiGateway</code> pour qu'elle utilise les noms de service Docker (<code class="code" id="-t2u4r_141">http://catalog-service:8080</code>, <code class="code" id="-t2u4r_142">http://order-service:8080</code>) au lieu de <code class="code" id="-t2u4r_143">localhost</code>.</p></li><li class="list__item" id="-t2u4r_118"><p id="-t2u4r_144">Lancez tout l'&eacute;cosyst&egrave;me avec <code class="code" id="-t2u4r_145">docker-compose up</code> et v&eacute;rifiez que vous pouvez appeler vos services via la gateway sur le port <code class="code" id="-t2u4r_146">5000</code>.</p></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-26" data-toc="correction-exercice-26">Correction exercice 26</h3></div><div class="collapse__content"><ol class="list _decimal" id="-t2u4r_147" type="1"><li class="list__item" id="-t2u4r_148"><p id="-t2u4r_152"><span class="control" id="-t2u4r_153"><code class="code" id="-t2u4r_154">Dockerfile</code> pour <code class="code" id="-t2u4r_155">ApiGateway</code></span>: Identique aux autres, en rempla&ccedil;ant les noms de projet et de DLL.</p></li><li class="list__item" id="-t2u4r_149"><p id="-t2u4r_156"><span class="control" id="-t2u4r_158">Ajout au <code class="code" id="-t2u4r_159">docker-compose.yml</code></span>:</p><div class="code-block" data-lang="yaml">
+services:
+  # ... (rabbitmq, catalog-service, order-service)
+  api-gateway:
+    container_name: api-gateway
+    build:
+      context: ./src/ApiGateway
+      dockerfile: Dockerfile
+    ports:
+      - &quot;5000:8080&quot;
+    depends_on:
+      - catalog-service
+      - order-service
+    networks:
+      - microservices-network
+</div></li><li class="list__item" id="-t2u4r_150"><p id="-t2u4r_160"><span class="control" id="-t2u4r_162">Modification de <code class="code" id="-t2u4r_163">appsettings.json</code> de l' <code class="code" id="-t2u4r_164">ApiGateway</code></span>:</p><div class="code-block" data-lang="json">
+&quot;ReverseProxy&quot;: {
+  &quot;Routes&quot;: { ... },
+  &quot;Clusters&quot;: {
+    &quot;catalog-cluster&quot;: {
+      &quot;Destinations&quot;: {
+        &quot;destination1&quot;: { &quot;Address&quot;: &quot;http://catalog-service:8080&quot; }
+      }
+    },
+    &quot;orders-cluster&quot;: {
+      &quot;Destinations&quot;: {
+        &quot;destination1&quot;: { &quot;Address&quot;: &quot;http://order-service:8080&quot; }
+      }
+    }
+  }
+}
+</div></li><li class="list__item" id="-t2u4r_151"><p id="-t2u4r_165"><span class="control" id="-t2u4r_166">Test :</span> Apr&egrave;s un <code class="code" id="-t2u4r_167">docker-compose down</code> (pour nettoyer) et <code class="code" id="-t2u4r_168">docker-compose up -d</code>, un appel &agrave; <code class="code" id="-t2u4r_169">http://localhost:5000/catalog/products</code> (ou l'&eacute;quivalent de votre route YARP) devrait fonctionner, prouvant que la Gateway route bien le trafic vers le conteneur du <code class="code" id="-t2u4r_170">CatalogService</code> via le r&eacute;seau Docker.</p></li></ol></div></div></section></section><section class="chapter"><h2 id="conclusion-de-ce-chapitre" data-toc="conclusion-de-ce-chapitre">Conclusion de ce chapitre</h2><p id="-t2u4r_171">Docker Compose est un outil indispensable dans la bo&icirc;te &agrave; outils d'un d&eacute;veloppeur de microservices. Il &eacute;limine la complexit&eacute; de la gestion d'un environnement de d&eacute;veloppement local multi-conteneurs, vous permettant de lancer et de tester l'ensemble de votre syst&egrave;me avec une seule commande. Vous avez maintenant un environnement de d&eacute;veloppement complet, portable et reproductible.</p><p id="-t2u4r_172">Maintenant que tout est automatis&eacute; localement, comment automatiser le processus de build, de test et de d&eacute;ploiement vers un environnement de production ? C'est le r&ocirc;le du CI/CD, que nous allons introduire dans le dernier chapitre.</p></section><div class="last-modified">04 septembre 2025</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="008-01-dockerization.html" class="navigation-links__prev">Dockerisation de Chaque Service</a><a href="008-03-introducing-ci-cd.html" class="navigation-links__next">Introduction au CI/CD pour les Microservices</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.js"></script></body></html>

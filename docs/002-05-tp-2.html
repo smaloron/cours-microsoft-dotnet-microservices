@@ -1,0 +1,201 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-01-02T16:43:36.024342"><title>TP 2 : Exposition d'une API Produit Compl&egrave;te | dotNET microservices</title><script type="application/json" id="virtual-toc-data">[{"id":"objectifs-du-tp","level":0,"title":"Objectifs du TP","anchor":"#objectifs-du-tp"},{"id":"pr-requis","level":0,"title":"Prérequis","anchor":"#pr-requis"},{"id":"tape-1-cr-er-le-mod-le-et-le-controller-de-base","level":0,"title":"Étape 1 : Créer le Modèle et le Controller de Base","anchor":"#tape-1-cr-er-le-mod-le-et-le-controller-de-base"},{"id":"tape-2-int-grer-et-documenter-avec-swagger","level":0,"title":"Étape 2 : Intégrer et Documenter avec Swagger","anchor":"#tape-2-int-grer-et-documenter-avec-swagger"},{"id":"tape-3-impl-menter-la-cr-ation-avec-validation","level":0,"title":"Étape 3 : Implémenter la Création avec Validation","anchor":"#tape-3-impl-menter-la-cr-ation-avec-validation"},{"id":"tape-4-tester-le-flux-complet","level":0,"title":"Étape 4 : Tester le Flux Complet","anchor":"#tape-4-tester-le-flux-complet"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="TP 2 : Exposition d'une API Produit Compl&egrave;te | dotNET microservices"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="dotNET microservices Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/002-05-tp-2.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="TP 2 : Exposition d'une API Produit Compl&egrave;te | dotNET microservices"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/002-05-tp-2.html#webpage",
+    "url": "writerside-documentation/002-05-tp-2.html",
+    "name": "TP 2 : Exposition d'une API Produit Compl&egrave;te | dotNET microservices",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "dotNET microservices Help"
+}</script><!-- End Schema.org --></head><body data-id="002-05-TP-2" data-main-title="TP 2 : Exposition d'une API Produit Complète" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="02-00-api.md|Module 2 : APIs, Contrats et Validation"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>dotNET microservices  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="002-05-TP-2" id="002-05-TP-2.md">TP 2 : Exposition d'une API Produit Complète</h1><p id="-mtshxa_4">Dans ce TP, nous allons mettre en pratique tout ce que nous avons appris dans ce module. Nous allons transformer notre <code class="code" id="-mtshxa_11">CatalogService</code> vide en une v&eacute;ritable API pour la gestion de produits. Nous allons cr&eacute;er les endpoints, les documenter avec Swagger, et s&eacute;curiser les entr&eacute;es avec FluentValidation. &Agrave; la fin de ce TP, vous aurez un microservice autonome et fonctionnel, pr&ecirc;t &agrave; &ecirc;tre consomm&eacute; par d'autres applications.</p><section class="chapter"><h2 id="objectifs-du-tp" data-toc="objectifs-du-tp">Objectifs du TP</h2><ul class="list _bullet" id="-mtshxa_12"><li class="list__item" id="-mtshxa_13"><p id="-mtshxa_19">D&eacute;finir un mod&egrave;le de donn&eacute;es <code class="code" id="-mtshxa_20">Product</code> pour le service catalogue.</p></li><li class="list__item" id="-mtshxa_14"><p id="-mtshxa_21">Exposer des endpoints CRUD (Create, Read) via des Controllers ASP.NET Core.</p></li><li class="list__item" id="-mtshxa_15"><p id="-mtshxa_22">Int&eacute;grer et configurer Swagger pour g&eacute;n&eacute;rer une documentation interactive.</p></li><li class="list__item" id="-mtshxa_16"><p id="-mtshxa_23">Cr&eacute;er un DTO pour la cr&eacute;ation de produits (<code class="code" id="-mtshxa_24">CreateProductRequest</code>).</p></li><li class="list__item" id="-mtshxa_17"><p id="-mtshxa_25">Impl&eacute;menter des r&egrave;gles de validation pour ce DTO en utilisant FluentValidation.</p></li><li class="list__item" id="-mtshxa_18"><p id="-mtshxa_26">Tester l'ensemble du workflow : documentation, cr&eacute;ation de produit (succ&egrave;s et &eacute;chec de validation) et lecture.</p></li></ul></section><section class="chapter"><h2 id="pr-requis" data-toc="pr-requis">Pr&eacute;requis</h2><ul class="list _bullet" id="-mtshxa_27"><li class="list__item" id="-mtshxa_29"><p id="-mtshxa_31">La solution cr&eacute;&eacute;e lors du TP 1.</p></li><li class="list__item" id="-mtshxa_30"><p id="-mtshxa_32">Un outil comme Postman ou l'interface Swagger UI pour tester les endpoints.</p></li></ul></section><section class="chapter"><h2 id="tape-1-cr-er-le-mod-le-et-le-controller-de-base" data-toc="tape-1-cr-er-le-mod-le-et-le-controller-de-base">&Eacute;tape 1 : Cr&eacute;er le Mod&egrave;le et le Controller de Base</h2><p id="-mtshxa_33">Commen&ccedil;ons par d&eacute;finir ce qu'est un produit et cr&eacute;er la structure de base pour g&eacute;rer les op&eacute;rations dessus. Pour ce TP, nous continuerons &agrave; utiliser une simple liste en m&eacute;moire pour simuler la base de donn&eacute;es.</p><section class="procedure-steps"><h3 id="-mtshxa_34" data-toc="-mtshxa_34">Mise en place du modèle et du controller</h3><ol class="list _decimal" id="-mtshxa_36" type="1"><li class="list__item" id="-mtshxa_37"><p id="-mtshxa_40"><span class="control" id="-mtshxa_42">Cr&eacute;ez le mod&egrave;le <code class="code" id="-mtshxa_46">Product</code></span> Dans le projet <code class="code" id="-mtshxa_43">CatalogService</code>, cr&eacute;ez un dossier <code class="code" id="-mtshxa_44">Models</code> et &agrave; l'int&eacute;rieur, un fichier <code class="code" id="-mtshxa_45">Product.cs</code>.</p><div class="code-block" data-lang="csharp">
+// src/CatalogService/Models/Product.cs
+namespace CatalogService.Models;
+
+public class Product
+{
+    public int Id { get; set; }
+    public string Name { get; set; }
+    public string? Description { get; set; } // La description est optionnelle
+    public decimal Price { get; set; }
+    public int Stock { get; set; }
+}
+</div></li><li class="list__item" id="-mtshxa_38"><p id="-mtshxa_47"><span class="control" id="-mtshxa_49">Cr&eacute;ez le <code class="code" id="-mtshxa_52">ProductsController</code></span> Si ce n'est pas d&eacute;j&agrave; fait, cr&eacute;ez un dossier <code class="code" id="-mtshxa_50">Controllers</code> et ajoutez-y un fichier <code class="code" id="-mtshxa_51">ProductsController.cs</code>. Nous allons y ajouter une liste statique pour nos donn&eacute;es et les premiers endpoints de lecture.</p><div class="code-block" data-lang="csharp">
+// src/CatalogService/Controllers/ProductsController.cs
+using CatalogService.Models;
+using Microsoft.AspNetCore.Mvc;
+
+namespace CatalogService.Controllers;
+
+[ApiController]
+[Route(&quot;api/[controller]&quot;)]
+public class ProductsController : ControllerBase
+{
+    // Notre fausse base de données, statique pour qu'elle persiste
+    private static readonly List&lt;Product&gt; _products = new()
+    {
+        new Product { Id = 1, Name = &quot;Souris Ergonomique&quot;, 
+            Description = &quot;Souris verticale pour droitier&quot;, Price = 75.50m, Stock = 150 },
+        new Product { Id = 2, Name = &quot;Casque Audio Bluetooth&quot;, 
+            Description = &quot;Avec réduction de bruit active&quot;, Price = 250.00m, Stock = 80 }
+    };
+
+    // GET: api/products
+    [HttpGet]
+    public ActionResult&lt;IEnumerable&lt;Product&gt;&gt; GetProducts()
+    {
+        return Ok(_products);
+    }
+
+    // GET: api/products/1
+    [HttpGet(&quot;{id}&quot;)]
+    public ActionResult&lt;Product&gt; GetProductById(int id)
+    {
+        var product = _products.FirstOrDefault(p =&gt; p.Id == id);
+        if (product == null)
+        {
+            return NotFound(); // Retourne 404 si non trouvé
+        }
+        return Ok(product);
+    }
+}
+</div></li><li class="list__item" id="-mtshxa_39"><p id="-mtshxa_53"><span class="control" id="-mtshxa_55">Configurez <code class="code" id="-mtshxa_57">Program.cs</code> pour les controllers</span> Assurez-vous que votre <code class="code" id="-mtshxa_56">Program.cs</code> est bien configur&eacute; pour utiliser les controllers.</p><div class="code-block" data-lang="csharp">
+// src/CatalogService/Program.cs
+// ...
+builder.Services.AddControllers();
+// ...
+var app = builder.Build();
+// ...
+app.MapControllers();
+// ...
+</div></li></ol><ol class="list _decimal"></ol></section><p id="-mtshxa_35">&Agrave; ce stade, vous pouvez lancer le service et tester les deux endpoints <code class="code" id="-mtshxa_58">GET</code> pour vous assurer que tout fonctionne.</p></section><section class="chapter"><h2 id="tape-2-int-grer-et-documenter-avec-swagger" data-toc="tape-2-int-grer-et-documenter-avec-swagger">&Eacute;tape 2 : Int&eacute;grer et Documenter avec Swagger</h2><p id="-mtshxa_59">Maintenant, ajoutons le &quot;menu&quot; &agrave; notre API pour qu'elle soit facile &agrave; d&eacute;couvrir et &agrave; utiliser.</p><section class="procedure-steps"><h3 id="-mtshxa_60" data-toc="-mtshxa_60">Configuration de Swagger avec commentaires XML</h3><ol class="list _decimal" id="-mtshxa_62" type="1"><li class="list__item" id="-mtshxa_63"><p id="-mtshxa_67"><span class="control" id="-mtshxa_68">Installez Swashbuckle</span> Si ce n'est pas d&eacute;j&agrave; fait, installez le paquet NuGet : <code class="code" id="-mtshxa_69">dotnet add package Swashbuckle.AspNetCore</code></p></li><li class="list__item" id="-mtshxa_64"><p id="-mtshxa_70"><span class="control" id="-mtshxa_71">Activez la g&eacute;n&eacute;ration de fichier de documentation XML</span> Dans <code class="code" id="-mtshxa_72">CatalogService.csproj</code>, ajoutez : <code class="code" id="-mtshxa_73">&lt;GenerateDocumentationFile&gt;true&lt;/GenerateDocumentationFile&gt;</code></p></li><li class="list__item" id="-mtshxa_65"><p id="-mtshxa_74"><span class="control" id="-mtshxa_76">Configurez <code class="code" id="-mtshxa_77">Program.cs</code></span> Ajoutez la configuration compl&egrave;te de Swagger, y compris la lecture du fichier XML.</p><div class="code-block" data-lang="csharp">
+// src/CatalogService/Program.cs
+using System.Reflection;
+
+// ... (builder)
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =&gt;
+{
+    options.SwaggerDoc(&quot;v1&quot;, new Microsoft.OpenApi.Models.OpenApiInfo
+    {
+        Title = &quot;Catalog Service API&quot;,
+        Version = &quot;v1&quot;,
+        Description = &quot;API pour la gestion du catalogue de produits.&quot;
+    });
+
+    var xmlFilename = $&quot;{Assembly.GetExecutingAssembly().GetName().Name}.xml&quot;;
+    options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFilename));
+});
+
+// ... (app)
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(options =&gt;
+    {
+        options.SwaggerEndpoint(&quot;/swagger/v1/swagger.json&quot;, &quot;Catalog API V1&quot;);
+    });
+}
+</div></li><li class="list__item" id="-mtshxa_66"><p id="-mtshxa_78"><span class="control" id="-mtshxa_80">Documentez vos endpoints existants</span> Ajoutez des commentaires XML &agrave; vos deux m&eacute;thodes <code class="code" id="-mtshxa_81">GET</code> dans <code class="code" id="-mtshxa_82">ProductsController</code>.</p><div class="code-block" data-lang="csharp">
+// ...
+/// &lt;summary&gt;
+/// Récupère la liste complète des produits.
+/// &lt;/summary&gt;
+/// &lt;returns&gt;Une liste de produits.&lt;/returns&gt;
+[HttpGet]
+// ...
+
+/// &lt;summary&gt;
+/// Récupère un produit par son identifiant unique.
+/// &lt;/summary&gt;
+/// &lt;param name=&quot;id&quot;&gt;L'ID du produit.&lt;/param&gt;
+/// &lt;returns&gt;Le produit correspondant ou une erreur 404.&lt;/returns&gt;
+[HttpGet(&quot;{id}&quot;)]
+// ...
+</div></li></ol><ol class="list _decimal"></ol></section><p id="-mtshxa_61">Lancez l'application et naviguez vers <code class="code" id="-mtshxa_83">/swagger</code>. Vous devriez voir votre API bien document&eacute;e.</p></section><section class="chapter"><h2 id="tape-3-impl-menter-la-cr-ation-avec-validation" data-toc="tape-3-impl-menter-la-cr-ation-avec-validation">&Eacute;tape 3 : Impl&eacute;menter la Cr&eacute;ation avec Validation</h2><p id="-mtshxa_84">C'est le c&oelig;ur du TP. Nous allons ajouter l'endpoint <code class="code" id="-mtshxa_86">POST</code> et le s&eacute;curiser avec un DTO et FluentValidation.</p><section class="procedure-steps"><h3 id="-mtshxa_85" data-toc="-mtshxa_85">Mise en place de la création et de la validation</h3><ol class="list _decimal" id="-mtshxa_87" type="1"><li class="list__item" id="-mtshxa_88"><p id="-mtshxa_93"><span class="control" id="-mtshxa_95">Cr&eacute;ez le DTO <code class="code" id="-mtshxa_98">CreateProductRequest</code></span> Cr&eacute;ez un dossier <code class="code" id="-mtshxa_96">Dtos</code> et ajoutez-y le fichier <code class="code" id="-mtshxa_97">CreateProductRequest.cs</code>.</p><div class="code-block" data-lang="csharp">
+// src/CatalogService/Dtos/CreateProductRequest.cs
+namespace CatalogService.Dtos;
+
+public record CreateProductRequest(
+    string Name, 
+    string? Description, 
+    decimal Price, 
+    int Stock
+);
+</div></li><li class="list__item" id="-mtshxa_89"><p id="-mtshxa_99"><span class="control" id="-mtshxa_100">Installez FluentValidation</span> <code class="code" id="-mtshxa_101">dotnet add package FluentValidation.AspNetCore</code></p></li><li class="list__item" id="-mtshxa_90"><p id="-mtshxa_102"><span class="control" id="-mtshxa_104">Cr&eacute;ez le Validateur</span> Cr&eacute;ez un dossier <code class="code" id="-mtshxa_105">Validators</code> et ajoutez-y le fichier <code class="code" id="-mtshxa_106">CreateProductRequestValidator.cs</code>.</p><div class="code-block" data-lang="csharp">
+// src/CatalogService/Validators/CreateProductRequestValidator.cs
+using CatalogService.Dtos;
+using FluentValidation;
+
+namespace CatalogService.Validators;
+
+public class CreateProductRequestValidator : AbstractValidator&lt;CreateProductRequest&gt;
+{
+    public CreateProductRequestValidator()
+    {
+        RuleFor(x =&gt; x.Name)
+            .NotEmpty().WithMessage(&quot;Le nom est obligatoire.&quot;)
+            .Length(3, 100).WithMessage(&quot;Le nom doit faire entre 3 et 100 caractères.&quot;);
+
+        RuleFor(x =&gt; x.Price)
+            .GreaterThan(0).WithMessage(&quot;Le prix doit être positif.&quot;);
+
+        RuleFor(x =&gt; x.Stock)
+            .GreaterThanOrEqualTo(0).WithMessage(&quot;Le stock ne peut pas être négatif.&quot;);
+    }
+}
+</div></li><li class="list__item" id="-mtshxa_91"><p id="-mtshxa_107"><span class="control" id="-mtshxa_109">Enregistrez FluentValidation dans <code class="code" id="-mtshxa_110">Program.cs</code></span></p><div class="code-block" data-lang="csharp">
+// src/CatalogService/Program.cs
+using FluentValidation;
+
+// ... (avant builder.Build())
+builder.Services.AddValidatorsFromAssemblyContaining&lt;Program&gt;();
+</div></li><li class="list__item" id="-mtshxa_92"><p id="-mtshxa_111"><span class="control" id="-mtshxa_113">Ajoutez l'endpoint <code class="code" id="-mtshxa_114">POST</code> au <code class="code" id="-mtshxa_115">ProductsController</code></span> N'oubliez pas d'utiliser le DTO et de documenter la m&eacute;thode.</p><div class="code-block" data-lang="csharp">
+// Dans ProductsController.cs
+using CatalogService.Dtos;
+
+// ...
+/// &lt;summary&gt;
+/// Crée un nouveau produit dans le catalogue.
+/// &lt;/summary&gt;
+/// &lt;param name=&quot;request&quot;&gt;Les informations du produit à créer.&lt;/param&gt;
+/// &lt;returns&gt;Le nouveau produit créé.&lt;/returns&gt;
+[HttpPost]
+public ActionResult&lt;Product&gt; CreateProduct(CreateProductRequest request)
+{
+    // Mappe le DTO vers le modèle de domaine
+    var newProduct = new Product
+    {
+        Id = _products.Any() ? _products.Max(p =&gt; p.Id) + 1 : 1, // Génère un nouvel ID
+        Name = request.Name,
+        Description = request.Description,
+        Price = request.Price,
+        Stock = request.Stock
+    };
+
+    _products.Add(newProduct);
+
+    // Retourne une réponse 201 Created avec l'objet créé et un lien vers celui-ci
+    return CreatedAtAction(nameof(GetProductById), 
+        new { id = newProduct.Id }, newProduct);
+}
+</div></li></ol><ol class="list _decimal"></ol></section></section><section class="chapter"><h2 id="tape-4-tester-le-flux-complet" data-toc="tape-4-tester-le-flux-complet">&Eacute;tape 4 : Tester le Flux Complet</h2><ol class="list _decimal" id="-mtshxa_116" type="1"><li class="list__item" id="-mtshxa_119"><p id="-mtshxa_126">Lancez le <code class="code" id="-mtshxa_127">CatalogService</code>.</p></li><li class="list__item" id="-mtshxa_120"><p id="-mtshxa_128">Ouvrez l'interface Swagger sur <code class="code" id="-mtshxa_129">http://localhost:5001/swagger</code>.</p></li><li class="list__item" id="-mtshxa_121"><p id="-mtshxa_130">D&eacute;pliez l'endpoint <code class="code" id="-mtshxa_131">POST /api/products</code>.</p></li><li class="list__item" id="-mtshxa_122"><p id="-mtshxa_132">Cliquez sur &quot;Try it out&quot;.</p></li><li class="list__item" id="-mtshxa_123"><p id="-mtshxa_133"><span class="control" id="-mtshxa_136">Test 1 (&Eacute;chec) :</span> Modifiez le corps de la requ&ecirc;te pour envoyer un prix n&eacute;gatif :</p><div class="code-block" data-lang="json">
+{
+  &quot;name&quot;: &quot;Produit Invalide&quot;,
+  &quot;description&quot;: &quot;Test&quot;,
+  &quot;price&quot;: -10,
+  &quot;stock&quot;: 5
+}
+</div><p id="-mtshxa_135">Cliquez sur &quot;Execute&quot;. Vous devriez recevoir une r&eacute;ponse <code class="code" id="-mtshxa_137">400 Bad Request</code> avec un message d'erreur clair.</p></li><li class="list__item" id="-mtshxa_124"><p id="-mtshxa_138"><span class="control" id="-mtshxa_141">Test 2 (Succ&egrave;s) :</span> Utilisez une requ&ecirc;te valide :</p><div class="code-block" data-lang="json">
+{
+  &quot;name&quot;: &quot;Nouveau Produit Valide&quot;,
+  &quot;description&quot;: &quot;Un super produit&quot;,
+  &quot;price&quot;: 99.99,
+  &quot;stock&quot;: 20
+}
+</div><p id="-mtshxa_140">Cliquez sur &quot;Execute&quot;. Vous devriez recevoir une r&eacute;ponse <code class="code" id="-mtshxa_142">201 Created</code> avec le produit complet (incluant son nouvel ID).</p></li><li class="list__item" id="-mtshxa_125"><p id="-mtshxa_143"><span class="control" id="-mtshxa_144">Test 3 (V&eacute;rification) :</span> Utilisez l'endpoint <code class="code" id="-mtshxa_145">GET /api/products</code> pour v&eacute;rifier que votre nouveau produit a bien &eacute;t&eacute; ajout&eacute; &agrave; la liste.</p></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-du-tp-2" data-toc="correction-du-tp-2">Correction du TP 2</h3></div><div class="collapse__content"><p id="-mtshxa_146">Ce TP est un assemblage des diff&eacute;rents &eacute;l&eacute;ments vus dans le module. Le code final devrait ressembler aux extraits de code fournis dans chaque &eacute;tape de l'&eacute;nonc&eacute;.</p><p id="-mtshxa_147"><span class="control" id="-mtshxa_152">Points cl&eacute;s &agrave; v&eacute;rifier :</span></p><ul class="list _bullet" id="-mtshxa_148"><li class="list__item" id="-mtshxa_153"><p id="-mtshxa_160">Le projet <code class="code" id="-mtshxa_161">CatalogService</code> doit avoir les paquets <code class="code" id="-mtshxa_162">Swashbuckle.AspNetCore</code> et <code class="code" id="-mtshxa_163">FluentValidation.AspNetCore</code>.</p></li><li class="list__item" id="-mtshxa_154"><p id="-mtshxa_164">Le <code class="code" id="-mtshxa_165">csproj</code> doit avoir <code class="code" id="-mtshxa_166">&lt;GenerateDocumentationFile&gt;true&lt;/GenerateDocumentationFile&gt;</code>.</p></li><li class="list__item" id="-mtshxa_155"><p id="-mtshxa_167">Le <code class="code" id="-mtshxa_168">Program.cs</code> doit contenir les configurations pour les <code class="code" id="-mtshxa_169">Controllers</code>, <code class="code" id="-mtshxa_170">SwaggerGen</code> (avec commentaires XML) et <code class="code" id="-mtshxa_171">FluentValidation</code>.</p></li><li class="list__item" id="-mtshxa_156"><p id="-mtshxa_172">La structure des dossiers doit &ecirc;tre organis&eacute;e (ex: <code class="code" id="-mtshxa_173">Models</code>, <code class="code" id="-mtshxa_174">Controllers</code>, <code class="code" id="-mtshxa_175">Dtos</code>, <code class="code" id="-mtshxa_176">Validators</code>).</p></li><li class="list__item" id="-mtshxa_157"><p id="-mtshxa_177">Le <code class="code" id="-mtshxa_178">ProductsController</code> doit avoir 3 endpoints (<code class="code" id="-mtshxa_179">GET</code> all, <code class="code" id="-mtshxa_180">GET</code> by id, <code class="code" id="-mtshxa_181">POST</code>) correctement document&eacute;s.</p></li><li class="list__item" id="-mtshxa_158"><p id="-mtshxa_182">L'endpoint <code class="code" id="-mtshxa_183">POST</code> doit bien utiliser le <code class="code" id="-mtshxa_184">CreateProductRequest</code> comme param&egrave;tre.</p></li><li class="list__item" id="-mtshxa_159"><p id="-mtshxa_185">Le validateur <code class="code" id="-mtshxa_186">CreateProductRequestValidator</code> doit contenir les r&egrave;gles demand&eacute;es.</p></li></ul><p id="-mtshxa_149"><span class="control" id="-mtshxa_187">Diagramme de la structure de la solution <code class="code" id="-mtshxa_188">CatalogService</code></span></p><style>.theme-dark .plantuml > svg {filter: hue-rotate(180deg) invert(0.9);}div.plantuml {overflow-x: auto;}</style><div class="plantuml"><?xml version="1.0" encoding="us-ascii" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="409px" preserveAspectRatio="none" style="width:611px;height:409px;background:#FFFFFF;" version="1.1" viewBox="0 0 611 409" width="611px" zoomAndPan="magnify"><defs/><g><!--cluster Projet CatalogService--><g id="cluster_Projet CatalogService"><path d="M8.5,6 L162.5,6 A3.75,3.75 0 0 1 165,8.5 L172,28.4883 L601.5,28.4883 A2.5,2.5 0 0 1 604,30.9883 L604,399.96 A2.5,2.5 0 0 1 601.5,402.46 L8.5,402.46 A2.5,2.5 0 0 1 6,399.96 L6,8.5 A2.5,2.5 0 0 1 8.5,6 " fill="none" style="stroke:#000000;stroke-width:1.5;"/><line style="stroke:#000000;stroke-width:1.5;" x1="6" x2="172" y1="28.4883" y2="28.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="153" x="10" y="21.5352">Projet CatalogService</text></g><!--cluster Controllers--><g id="cluster_Controllers"><path d="M32.5,150.48 L114.5,150.48 A3.75,3.75 0 0 1 117,152.98 L124,172.9683 L247.5,172.9683 A2.5,2.5 0 0 1 250,175.4683 L250,245.47 A2.5,2.5 0 0 1 247.5,247.97 L32.5,247.97 A2.5,2.5 0 0 1 30,245.47 L30,152.98 A2.5,2.5 0 0 1 32.5,150.48 " fill="none" style="stroke:#000000;stroke-width:1.5;"/><line style="stroke:#000000;stroke-width:1.5;" x1="30" x2="124" y1="172.9683" y2="172.9683"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="81" x="34" y="166.0152">Controllers</text></g><!--cluster Dtos--><g id="cluster_Dtos"><path d="M272.5,280.97 L307.5,280.97 A3.75,3.75 0 0 1 310,283.47 L317,303.4583 L511.5,303.4583 A2.5,2.5 0 0 1 514,305.9583 L514,375.96 A2.5,2.5 0 0 1 511.5,378.46 L272.5,378.46 A2.5,2.5 0 0 1 270,375.96 L270,283.47 A2.5,2.5 0 0 1 272.5,280.97 " fill="none" style="stroke:#000000;stroke-width:1.5;"/><line style="stroke:#000000;stroke-width:1.5;" x1="270" x2="317" y1="303.4583" y2="303.4583"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="34" x="274" y="296.5052">Dtos</text></g><!--cluster Models--><g id="cluster_Models"><path d="M70.5,280.97 L123.5,280.97 A3.75,3.75 0 0 1 126,283.47 L133,303.4583 L209.5,303.4583 A2.5,2.5 0 0 1 212,305.9583 L212,375.96 A2.5,2.5 0 0 1 209.5,378.46 L70.5,378.46 A2.5,2.5 0 0 1 68,375.96 L68,283.47 A2.5,2.5 0 0 1 70.5,280.97 " fill="none" style="stroke:#000000;stroke-width:1.5;"/><line style="stroke:#000000;stroke-width:1.5;" x1="68" x2="133" y1="303.4583" y2="303.4583"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="52" x="72" y="296.5052">Models</text></g><!--cluster Validators--><g id="cluster_Validators"><path d="M276.5,150.48 L351.5,150.48 A3.75,3.75 0 0 1 354,152.98 L361,172.9683 L577.5,172.9683 A2.5,2.5 0 0 1 580,175.4683 L580,245.47 A2.5,2.5 0 0 1 577.5,247.97 L276.5,247.97 A2.5,2.5 0 0 1 274,245.47 L274,152.98 A2.5,2.5 0 0 1 276.5,150.48 " fill="none" style="stroke:#000000;stroke-width:1.5;"/><line style="stroke:#000000;stroke-width:1.5;" x1="274" x2="361" y1="172.9683" y2="172.9683"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="74" x="278" y="166.0152">Validators</text></g><!--entity Program.cs--><g id="elem_Program.cs"><rect fill="#F1F1F1" height="46.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="117" x="249.5" y="41"/><rect fill="#F1F1F1" height="10" style="stroke:#181818;stroke-width:0.5;" width="15" x="346.5" y="46"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="344.5" y="48"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="344.5" y="52"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="77" x="264.5" y="74.5352">Program.cs</text></g><!--entity CatalogService.csproj--><g id="elem_CatalogService.csproj"><rect fill="#F1F1F1" height="46.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="187" x="401.5" y="41"/><rect fill="#F1F1F1" height="10" style="stroke:#181818;stroke-width:0.5;" width="15" x="568.5" y="46"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="566.5" y="48"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="566.5" y="52"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="147" x="416.5" y="74.5352">CatalogService.csproj</text></g><!--entity ProductsController.cs--><g id="elem_ProductsController.cs"><rect fill="#F1F1F1" height="46.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="188" x="46" y="185.48"/><rect fill="#F1F1F1" height="10" style="stroke:#181818;stroke-width:0.5;" width="15" x="214" y="190.48"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="212" y="192.48"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="212" y="196.48"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="148" x="61" y="219.0152">ProductsController.cs</text></g><!--entity CreateProductRequest.cs--><g id="elem_CreateProductRequest.cs"><rect fill="#F1F1F1" height="46.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="211" x="286.5" y="315.97"/><rect fill="#F1F1F1" height="10" style="stroke:#181818;stroke-width:0.5;" width="15" x="477.5" y="320.97"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="475.5" y="322.97"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="475.5" y="326.97"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="171" x="301.5" y="349.5052">CreateProductRequest.cs</text></g><!--entity Product.cs--><g id="elem_Product.cs"><rect fill="#F1F1F1" height="46.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="111" x="84.5" y="315.97"/><rect fill="#F1F1F1" height="10" style="stroke:#181818;stroke-width:0.5;" width="15" x="175.5" y="320.97"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="173.5" y="322.97"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="173.5" y="326.97"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="71" x="99.5" y="349.5052">Product.cs</text></g><!--entity CreateProductRequestValidator.cs--><g id="elem_CreateProductRequestValidator.cs"><rect fill="#F1F1F1" height="46.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="273" x="290.5" y="185.48"/><rect fill="#F1F1F1" height="10" style="stroke:#181818;stroke-width:0.5;" width="15" x="543.5" y="190.48"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="541.5" y="192.48"/><rect fill="#F1F1F1" height="2" style="stroke:#181818;stroke-width:0.5;" width="4" x="541.5" y="196.48"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="233" x="305.5" y="219.0152">CreateProductRequestValidator.cs</text></g><!--link ProductsController.cs to CreateProductRequest.cs--><g id="link_ProductsController.cs_CreateProductRequest.cs"><path d="M184.47,232.4 C230.39,255.82 296.2948,289.4144 342.2048,312.8244 " fill="none" id="ProductsController.cs-to-CreateProductRequest.cs" style="stroke:#181818;stroke-width:1.0;"/><polygon fill="#181818" points="347.55,315.55,341.3492,307.8982,343.0957,313.2787,337.7151,315.0251,347.55,315.55" style="stroke:#181818;stroke-width:1.0;"/></g><!--link ProductsController.cs to Product.cs--><g id="link_ProductsController.cs_Product.cs"><path d="M140,232.4 C140,255.89 140,286.36 140,309.77 " fill="none" id="ProductsController.cs-to-Product.cs" style="stroke:#181818;stroke-width:1.0;"/><polygon fill="#181818" points="140,315.77,144,306.77,140,310.77,136,306.77,140,315.77" style="stroke:#181818;stroke-width:1.0;"/></g><!--link CreateProductRequestValidator.cs to CreateProductRequest.cs--><g id="link_CreateProductRequestValidator.cs_CreateProductRequest.cs"><path d="M420.82,232.4 C414.43,255.89 406.0677,286.5711 399.6877,309.9811 " fill="none" id="CreateProductRequestValidator.cs-to-CreateProductRequest.cs" style="stroke:#181818;stroke-width:1.0;"/><polygon fill="#181818" points="398.11,315.77,404.3357,308.1385,399.4247,310.9459,396.6172,306.0349,398.11,315.77" style="stroke:#181818;stroke-width:1.0;"/></g><!--link Program.cs to CreateProductRequestValidator.cs--><g id="link_Program.cs_CreateProductRequestValidator.cs"><path d="M326.86,87.82 C349.14,114.5 382.1448,154.0141 404.3848,180.6541 " fill="none" id="Program.cs-to-CreateProductRequestValidator.cs" style="stroke:#181818;stroke-width:1.0;stroke-dasharray:7.0,7.0;"/><polygon fill="#181818" points="408.23,185.26,405.5328,175.7877,405.0257,181.4217,399.3916,180.9146,408.23,185.26" style="stroke:#181818;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="63" x="364.93" y="131.0484">Enregistre</text></g><!--SRC=[ZP2z3i8m38JtF8NLdJu00qjXH48WiLGCLcfA8QsBuxAWlZifug-80Xvz-NovyuUYgb6mX98hjZlXaa2b8LEZFM1E42s4zwIGeABZV4LoAYn5S3OGPiik8u4euKg5dIFnTwcRDC1POzK_zTZwpLLlUmUcodqo4KAb6x-aOqDU1zWvP-G- -Wu0QtH5Xihos_BnzErKvv27tXxhj5zGsDUXk8rfZHbe0KQZoPUSNwdNVB___OVJFGl4yUIF9c0CiqeeBxmANG00]--></g></svg></div><p id="-mtshxa_151">F&eacute;licitations ! Vous avez construit une API RESTful compl&egrave;te, robuste et bien document&eacute;e. C'est une brique fondamentale de notre architecture microservices. Vous &ecirc;tes maintenant pr&ecirc;t &agrave; aborder le stockage permanent des donn&eacute;es dans le prochain module.</p></div></div></section></section><div class="last-modified">04 septembre 2025</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="002-04-api-versioning.html" class="navigation-links__prev">Versioning d&rsquo;API</a><a href="002-06-conclusion.html" class="navigation-links__next">Module 2 : Conclusion</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.js"></script></body></html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-01-02T16:43:35.991819"><title>Logging Structur&eacute; avec Serilog | dotNET microservices</title><script type="application/json" id="virtual-toc-data">[{"id":"l-analogie-du-rapport-de-police","level":0,"title":"L\u0027analogie du rapport de police","anchor":"#l-analogie-du-rapport-de-police"},{"id":"pourquoi-le-logging-structur-est-il-crucial-pour-les-microservices","level":0,"title":"Pourquoi le logging structuré est-il crucial pour les microservices ?","anchor":"#pourquoi-le-logging-structur-est-il-crucial-pour-les-microservices"},{"id":"serilog-la-r-f-rence-du-logging-structur-en-net","level":0,"title":"Serilog : La référence du logging structuré en .NET","anchor":"#serilog-la-r-f-rence-du-logging-structur-en-net"},{"id":"correlation-id-le-fil-d-ariane","level":0,"title":"Correlation ID : Le fil d\u0027Ariane","anchor":"#correlation-id-le-fil-d-ariane"},{"id":"exercice-18-logger-la-cr-ation-de-commande","level":0,"title":"Exercice 18 : Logger la création de commande","anchor":"#exercice-18-logger-la-cr-ation-de-commande"},{"id":"conclusion-de-ce-chapitre","level":0,"title":"Conclusion de ce chapitre","anchor":"#conclusion-de-ce-chapitre"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Logging Structur&eacute; avec Serilog | dotNET microservices"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="dotNET microservices Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/006-02-logging.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Logging Structur&eacute; avec Serilog | dotNET microservices"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/006-02-logging.html#webpage",
+    "url": "writerside-documentation/006-02-logging.html",
+    "name": "Logging Structur&eacute; avec Serilog | dotNET microservices",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "dotNET microservices Help"
+}</script><!-- End Schema.org --></head><body data-id="006-02-logging" data-main-title="Logging Structuré avec Serilog" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="006-00-resilience-and-observability.md|Module 6 : Résilience et Observabilité"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>dotNET microservices  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="006-02-logging" id="006-02-logging.md">Logging Structuré avec Serilog</h1><p id="-1w5ij5_3">Tout d&eacute;veloppeur conna&icirc;t l'instruction <code class="code" id="-1w5ij5_10">Console.WriteLine(&quot;La valeur de X est : &quot; + x)</code>. C'est utile pour un d&eacute;bogage rapide, mais dans un syst&egrave;me de production complexe avec des dizaines de services g&eacute;n&eacute;rant des milliers de lignes de logs par minute, cette approche est inutilisable. Comment chercher un message sp&eacute;cifique ? Comment filtrer les logs pour un client particulier ? C'est comme chercher une aiguille dans une botte de foin.</p><section class="chapter"><h2 id="l-analogie-du-rapport-de-police" data-toc="l-analogie-du-rapport-de-police">L'analogie du rapport de police</h2><p id="-1w5ij5_11">Imaginez deux mani&egrave;res de r&eacute;diger un rapport d'incident :</p><ol class="list _decimal" id="-1w5ij5_12" type="1"><li class="list__item" id="-1w5ij5_15"><p id="-1w5ij5_17"><span class="control" id="-1w5ij5_18">Le Log non structur&eacute; :</span> C'est un long paragraphe de texte libre. &quot;Aujourd'hui, vers 15h, une voiture bleue a percut&eacute; un lampadaire sur la grande avenue. Le conducteur, M. Dupont, allait vite. C'&eacute;tait assez spectaculaire. La plaque &eacute;tait peut-&ecirc;tre 123-ABC.&quot; C'est difficile &agrave; analyser par une machine. Pour trouver tous les accidents impliquant une voiture bleue, il faut lire tous les rapports.</p></li><li class="list__item" id="-1w5ij5_16"><p id="-1w5ij5_19"><span class="control" id="-1w5ij5_21">Le Log structur&eacute; :</span> C'est un formulaire avec des champs bien d&eacute;finis.</p><ul class="list _bullet" id="-1w5ij5_20"><li class="list__item" id="-1w5ij5_22"><p id="-1w5ij5_28"><code class="code" id="-1w5ij5_29">Timestamp</code>: <code class="code" id="-1w5ij5_30">2023-10-27T15:02:45</code></p></li><li class="list__item" id="-1w5ij5_23"><p id="-1w5ij5_31"><code class="code" id="-1w5ij5_32">EventType</code>: <code class="code" id="-1w5ij5_33">Accident</code></p></li><li class="list__item" id="-1w5ij5_24"><p id="-1w5ij5_34"><code class="code" id="-1w5ij5_35">Location</code>: <code class="code" id="-1w5ij5_36">Grande Avenue</code></p></li><li class="list__item" id="-1w5ij5_25"><p id="-1w5ij5_37"><code class="code" id="-1w5ij5_38">Vehicles</code>: <code class="code" id="-1w5ij5_39">[{ &quot;Color&quot;: &quot;Blue&quot;, &quot;LicensePlate&quot;: &quot;123-ABC-75&quot; }]</code></p></li><li class="list__item" id="-1w5ij5_26"><p id="-1w5ij5_40"><code class="code" id="-1w5ij5_41">Driver</code>: <code class="code" id="-1w5ij5_42">{ &quot;Name&quot;: &quot;Dupont&quot; }</code></p></li><li class="list__item" id="-1w5ij5_27"><p id="-1w5ij5_43"><code class="code" id="-1w5ij5_44">Severity</code>: <code class="code" id="-1w5ij5_45">Moderate</code></p></li></ul></li></ol><p id="-1w5ij5_13">Avec ce format, il devient trivial de poser des questions complexes : &quot;Montre-moi tous les accidents de <code class="code" id="-1w5ij5_46">Severity: High</code> impliquant un v&eacute;hicule de <code class="code" id="-1w5ij5_47">Color: Blue</code> &agrave; <code class="code" id="-1w5ij5_48">Location: Grande Avenue</code> durant le dernier mois.&quot; Une machine peut analyser ces donn&eacute;es, cr&eacute;er des graphiques et des alertes.</p><p id="-1w5ij5_14">Le <span class="control" id="-1w5ij5_49">logging structur&eacute;</span> consiste &agrave; &eacute;crire des logs non pas comme des cha&icirc;nes de texte, mais comme des &eacute;v&eacute;nements riches avec des paires cl&eacute;-valeur (souvent au format JSON).</p></section><section class="chapter"><h2 id="pourquoi-le-logging-structur-est-il-crucial-pour-les-microservices" data-toc="pourquoi-le-logging-structur-est-il-crucial-pour-les-microservices">Pourquoi le logging structur&eacute; est-il crucial pour les microservices ?</h2><ul class="list _bullet" id="-1w5ij5_50"><li class="list__item" id="-1w5ij5_51"><p id="-1w5ij5_54"><span class="control" id="-1w5ij5_55">Filtrage et recherche puissants :</span> Vous pouvez facilement filtrer les logs par <code class="code" id="-1w5ij5_56">UserId</code>, <code class="code" id="-1w5ij5_57">OrderId</code>, <code class="code" id="-1w5ij5_58">MachineName</code>, ou toute autre propri&eacute;t&eacute; m&eacute;tier que vous ajoutez &agrave; vos logs.</p></li><li class="list__item" id="-1w5ij5_52"><p id="-1w5ij5_59"><span class="control" id="-1w5ij5_60">Corr&eacute;lation :</span> Comme nous le verrons plus tard, si chaque log &agrave; travers tous les services contient un <code class="code" id="-1w5ij5_61">TraceId</code> unique pour une m&ecirc;me requ&ecirc;te utilisateur, vous pouvez reconstruire tout le parcours de cette requ&ecirc;te en une seule recherche.</p></li><li class="list__item" id="-1w5ij5_53"><p id="-1w5ij5_62"><span class="control" id="-1w5ij5_63">Analyse et tableaux de bord :</span> Les logs structur&eacute;s peuvent &ecirc;tre envoy&eacute;s &agrave; des syst&egrave;mes de centralisation de logs ( comme <span class="control" id="-1w5ij5_64">Seq</span>, ELK Stack, Splunk, Datadog) qui peuvent les parser, les indexer et vous permettre de cr&eacute;er des graphiques et des alertes (ex: &quot;Alerte-moi si le nombre d'&eacute;v&eacute;nements <code class="code" id="-1w5ij5_65">EventType: PaymentFailed</code> d&eacute;passe 10 par minute&quot;).</p></li></ul></section><section class="chapter"><h2 id="serilog-la-r-f-rence-du-logging-structur-en-net" data-toc="serilog-la-r-f-rence-du-logging-structur-en-net">Serilog : La r&eacute;f&eacute;rence du logging structur&eacute; en .NET</h2><p id="-1w5ij5_66"><span class="control" id="-1w5ij5_71">Serilog</span> est une biblioth&egrave;que de logging pour .NET qui excelle dans la cr&eacute;ation de logs structur&eacute;s. Sa philosophie est de s&eacute;parer l'instrumentation de votre code (comment vous &eacute;crivez les logs) de la destination de ces logs (les &quot; Sinks&quot;).</p><section class="procedure-steps"><h3 id="-1w5ij5_67" data-toc="-1w5ij5_67">Intégrer Serilog dans le CatalogService</h3><ol class="list _decimal" id="-1w5ij5_72" type="1"><li class="list__item" id="-1w5ij5_73"><p id="-1w5ij5_76"><span class="control" id="-1w5ij5_78">Installez les paquets NuGet</span> Nous allons installer Serilog, son int&eacute;gration avec ASP.NET Core, et deux &quot;sinks&quot; : un pour la console (format&eacute; pour le d&eacute;veloppement) et un pour les fichiers.</p><div class="code-block" data-lang="bash">
+dotnet add package Serilog.AspNetCore
+dotnet add package Serilog.Sinks.Console
+dotnet add package Serilog.Sinks.File
+</div></li><li class="list__item" id="-1w5ij5_74"><p id="-1w5ij5_79"><span class="control" id="-1w5ij5_82">Configurez Serilog dans <code class="code" id="-1w5ij5_83">Program.cs</code></span> La configuration de Serilog se fait tout au d&eacute;but du processus de d&eacute;marrage de l'application.</p><div class="code-block" data-lang="csharp">
+// src/CatalogService/Program.cs
+using Serilog;
+
+// --- DEBUT CONFIGURATION SERILOG ---
+// Configure le logger Serilog en lisant la configuration depuis appsettings.json
+// et en écrivant dans la console et un fichier.
+Log.Logger = new LoggerConfiguration()
+    .ReadFrom.Configuration(builder.Configuration) // Permet de configurer depuis appsettings
+    .Enrich.FromLogContext()
+    .WriteTo.Console()
+    .CreateBootstrapLogger();
+
+// Remplace le logger par défaut de .NET par Serilog.
+builder.Host.UseSerilog((context, services, configuration) =&gt; configuration
+    .ReadFrom.Configuration(context.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext());
+// --- FIN CONFIGURATION SERILOG ---
+
+var builder = WebApplication.CreateBuilder(args);
+// ...
+</div><aside class="prompt" data-type="note" data-title="" id="-1w5ij5_81"><p>On configure Serilog en deux temps : une premi&egrave;re fois avant `CreateBuilder` pour pouvoir logger les erreurs de d&eacute;marrage, puis une deuxi&egrave;me fois avec `UseSerilog` pour une configuration compl&egrave;te qui peut utiliser l'injection de d&eacute;pendances.</p></aside></li><li class="list__item" id="-1w5ij5_75"><p id="-1w5ij5_84"><span class="control" id="-1w5ij5_87">Utilisez le logger dans votre code</span> Injectez <code class="code" id="-1w5ij5_88">ILogger&lt;T&gt;</code> dans vos classes (comme les controllers) et utilisez-le.</p><div class="code-block" data-lang="csharp">
+// src/CatalogService/Controllers/ProductsController.cs
+
+public class ProductsController : ControllerBase
+{
+    private readonly CatalogDbContext _context;
+    private readonly ILogger&lt;ProductsController&gt; _logger; // Injection
+
+    public ProductsController(CatalogDbContext context, ILogger&lt;ProductsController&gt; logger)
+    {
+        _context = context;
+        _logger = logger;
+    }
+
+    [HttpGet(&quot;{id}&quot;)]
+    public async Task&lt;ActionResult&lt;Product&gt;&gt; GetProductById(int id)
+    {
+        // Exemple de log structuré
+        _logger.LogInformation(&quot;Recherche du produit avec l'ID {ProductId}&quot;, id);
+
+        var product = await _context.Products.FindAsync(id);
+
+        if (product == null)
+        {
+            _logger.LogWarning(&quot;Produit avec l'ID {ProductId} non trouvé&quot;, id);
+            return NotFound();
+        }
+
+        _logger.LogInformation(&quot;Produit {ProductId} trouvé : {ProductName}&quot;, id, product.Name);
+        return Ok(product);
+    }
+}
+</div><p id="-1w5ij5_86">Remarquez la syntaxe <code class="code" id="-1w5ij5_89">&quot;{ProductId}&quot;</code>. Serilog ne fait pas une simple interpolation de cha&icirc;ne. Il capture le nom <code class="code" id="-1w5ij5_90">ProductId</code> et la valeur <code class="code" id="-1w5ij5_91">id</code> comme des propri&eacute;t&eacute;s structur&eacute;es.</p></li></ol><ol class="list _decimal"></ol></section><p id="-1w5ij5_68">Quand vous lancez l'application, la sortie console sera joliment color&eacute;e et format&eacute;e. Si vous configurez un sink JSON, le log ressemblera &agrave; ceci :</p><div class="code-block" data-lang="json">
+{
+  &quot;Timestamp&quot;: &quot;2023-10-27T12:34:56.789Z&quot;,
+  &quot;Level&quot;: &quot;Information&quot;,
+  &quot;MessageTemplate&quot;: &quot;Produit {ProductId} trouvé : {ProductName}&quot;,
+  &quot;Properties&quot;: {
+    &quot;ProductId&quot;: 2,
+    &quot;ProductName&quot;: &quot;Casque Audio Bluetooth&quot;
+  }
+}
+</div><p id="-1w5ij5_70">C'est ce format qui est incroyablement puissant pour l'analyse.</p></section><section class="chapter"><h2 id="correlation-id-le-fil-d-ariane" data-toc="correlation-id-le-fil-d-ariane">Correlation ID : Le fil d'Ariane</h2><p id="-1w5ij5_92">Comment relier les logs d'une m&ecirc;me requ&ecirc;te qui traverse plusieurs services ? En utilisant un <span class="control" id="-1w5ij5_95">Correlation ID</span>. C'est un identifiant unique (un GUID) g&eacute;n&eacute;r&eacute; au tout d&eacute;but de la requ&ecirc;te (souvent par l'API Gateway ou le premier service touch&eacute;) et qui est ensuite <span class="control" id="-1w5ij5_96">propag&eacute;</span> dans les en-t&ecirc;tes HTTP &agrave; tous les appels en aval.</p><p id="-1w5ij5_93">Chaque service doit alors enrichir <span class="control" id="-1w5ij5_97">tous ses logs</span> avec ce Correlation ID. Ainsi, pour d&eacute;boguer une requ&ecirc;te, il suffit de chercher ce <code class="code" id="-1w5ij5_98">CorrelationId</code> dans votre syst&egrave;me de logs centralis&eacute; pour voir instantan&eacute;ment tous les logs de tous les services li&eacute;s &agrave; cette unique op&eacute;ration.</p><p id="-1w5ij5_94">Nous verrons dans le prochain chapitre comment <span class="control" id="-1w5ij5_99">OpenTelemetry</span> g&egrave;re cette propagation de contexte de mani&egrave;re quasi-automatique.</p></section><section class="chapter"><h2 id="exercice-18-logger-la-cr-ation-de-commande" data-toc="exercice-18-logger-la-cr-ation-de-commande">Exercice 18 : Logger la cr&eacute;ation de commande</h2><p id="-1w5ij5_100"><span class="control" id="-1w5ij5_103">Votre t&acirc;che :</span></p><ol class="list _decimal" id="-1w5ij5_101" type="1"><li class="list__item" id="-1w5ij5_104"><p id="-1w5ij5_107">Int&eacute;grez Serilog dans le projet <code class="code" id="-1w5ij5_108">OrderService</code> (console sink suffit).</p></li><li class="list__item" id="-1w5ij5_105"><p id="-1w5ij5_109">Injectez <code class="code" id="-1w5ij5_110">ILogger&lt;OrdersController&gt;</code> dans <code class="code" id="-1w5ij5_111">OrdersController</code>.</p></li><li class="list__item" id="-1w5ij5_106"><p id="-1w5ij5_112">Dans la m&eacute;thode <code class="code" id="-1w5ij5_114">CreateOrder</code>, ajoutez des logs structur&eacute;s pour tracer les &eacute;tapes importantes :</p><ul class="list _bullet" id="-1w5ij5_113"><li class="list__item" id="-1w5ij5_115"><p id="-1w5ij5_119">Un log d'information au d&eacute;but de la m&eacute;thode, qui inclut le <code class="code" id="-1w5ij5_120">CustomerId</code>.</p></li><li class="list__item" id="-1w5ij5_116"><p id="-1w5ij5_121">Un log d'information pour chaque <code class="code" id="-1w5ij5_122">ProductId</code> et <code class="code" id="-1w5ij5_123">Quantity</code> que vous v&eacute;rifiez.</p></li><li class="list__item" id="-1w5ij5_117"><p id="-1w5ij5_124">Un log d'information &agrave; la fin, qui inclut le nouvel <code class="code" id="-1w5ij5_125">OrderId</code> qui a &eacute;t&eacute; g&eacute;n&eacute;r&eacute;.</p></li><li class="list__item" id="-1w5ij5_118"><p id="-1w5ij5_126">Si un produit n'est pas trouv&eacute; ou si le stock est insuffisant, loguez un avertissement (<code class="code" id="-1w5ij5_127">LogWarning</code>) avec les d&eacute;tails pertinents.</p></li></ul></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-18" data-toc="correction-exercice-18">Correction exercice 18</h3></div><div class="collapse__content"><ol class="list _decimal" id="-1w5ij5_128" type="1"><li class="list__item" id="-1w5ij5_129"><p id="-1w5ij5_131"><span class="control" id="-1w5ij5_132">Installation et configuration de Serilog dans <code class="code" id="-1w5ij5_135">OrderService</code></span>: Le processus est identique &agrave; celui du <code class="code" id="-1w5ij5_133">CatalogService</code> (installation des paquets NuGet, configuration dans <code class="code" id="-1w5ij5_134">Program.cs</code>).</p></li><li class="list__item" id="-1w5ij5_130"><p id="-1w5ij5_136"><span class="control" id="-1w5ij5_139"><code class="code" id="-1w5ij5_140">OrdersController.cs</code> modifi&eacute;</span>:</p><div class="code-block" data-lang="csharp">
+// src/OrderService/Controllers/OrdersController.cs
+
+[ApiController]
+[Route(&quot;api/[controller]&quot;)]
+public class OrdersController : ControllerBase
+{
+    private readonly ILogger&lt;OrdersController&gt; _logger;
+    private readonly CatalogServiceClient _catalogServiceClient;
+
+    public OrdersController(ILogger&lt;OrdersController&gt; logger, CatalogServiceClient catalogServiceClient)
+    {
+        _logger = logger;
+        _catalogServiceClient = catalogServiceClient;
+    }
+
+    [HttpPost]
+    public async Task&lt;IActionResult&gt; CreateOrder(CreateOrderRequest request)
+    {
+        _logger.LogInformation(&quot;Début de la création de commande pour le client {CustomerId}&quot;, request.CustomerId);
+
+        if (request.Items == null || !request.Items.Any())
+        {
+            _logger.LogWarning(&quot;Tentative de création de commande sans articles pour le client {CustomerId}&quot;, request.CustomerId);
+            return BadRequest(&quot;La commande doit contenir au moins un article.&quot;);
+        }
+
+        foreach (var item in request.Items)
+        {
+            _logger.LogInformation(&quot;Vérification du produit {ProductId} en quantité {Quantity}&quot;, item.ProductId, item.Quantity);
+
+            var product = await _catalogServiceClient.GetProductByIdAsync(item.ProductId);
+
+            if (product == null)
+            {
+                _logger.LogWarning(&quot;Produit {ProductId} non trouvé dans le catalogue.&quot;, item.ProductId);
+                return BadRequest($&quot;Le produit avec l'ID {item.ProductId} n'existe pas.&quot;);
+            }
+
+            if (product.Stock &lt; item.Quantity)
+            {
+                _logger.LogWarning(&quot;Stock insuffisant pour le produit {ProductId}. Demandé: {Quantity}, Disponible: {Stock}&quot;, 
+                    item.ProductId, item.Quantity, product.Stock);
+                return BadRequest($&quot;Stock insuffisant pour le produit '{product.Name}'.&quot;);
+            }
+        }
+
+        var orderId = Guid.NewGuid();
+        _logger.LogInformation(&quot;Commande {OrderId} créée avec succès pour le client {CustomerId}&quot;, orderId, request.CustomerId);
+
+        return Ok(new { OrderId = orderId });
+    }
+}
+</div><p id="-1w5ij5_138">En ex&eacute;cutant une requ&ecirc;te, vous verrez ces logs d&eacute;taill&eacute;s et structur&eacute;s dans la console de votre <code class="code" id="-1w5ij5_141">OrderService</code>, pr&ecirc;ts &agrave; &ecirc;tre analys&eacute;s.</p></li></ol></div></div></section></section><section class="chapter"><h2 id="conclusion-de-ce-chapitre" data-toc="conclusion-de-ce-chapitre">Conclusion de ce chapitre</h2><p id="-1w5ij5_142">Vous avez remplac&eacute; des <code class="code" id="-1w5ij5_144">Console.WriteLine</code> par un syst&egrave;me de logging professionnel. Le logging structur&eacute; est la pierre angulaire de l'observabilit&eacute;. Il transforme vos logs d'un simple texte en une source de donn&eacute;es riche et interrogeable, indispensable pour comprendre le comportement de vos syst&egrave;mes distribu&eacute;s.</p><p id="-1w5ij5_143">Mais les logs, m&ecirc;me corr&eacute;l&eacute;s, ne nous donnent pas une vue d'ensemble du timing et des d&eacute;pendances. Pour cela, nous avons besoin du troisi&egrave;me pilier : le tra&ccedil;age distribu&eacute;.</p></section><div class="last-modified">04 septembre 2025</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="006-01-health-check.html" class="navigation-links__prev">Health Checks (Liveness/Readiness)</a><a href="006-03-telemetry.html" class="navigation-links__next">Traces Distribu&eacute;es avec OpenTelemetry et Jaeger</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.js"></script></body></html>

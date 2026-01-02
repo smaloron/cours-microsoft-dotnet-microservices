@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE instance-profile
+        SYSTEM "https://resources.jetbrains.com/writerside/1.0/product-profile.dtd">
+
+<instance-profile id="dm"
+                 name="dotNET microservices"
+                 start-page="001-00-intro.md">
+
+    <toc-element topic="001-00-intro.md">
+        <toc-element topic="001-01-fundamentals-concepts.md"/>
+        <toc-element topic="001-02-introducing-microservices.md"/>
+        <toc-element topic="01-03-domain-driven-dev.md"/>
+        <toc-element topic="001-04-antipatterns.md"/>
+        <toc-element topic="001-05-TP-1.md"/>
+        <toc-element topic="001-06-module-1-conclusion.md"/>
+    </toc-element>
+    <toc-element topic="02-00-api.md">
+        <toc-element topic="002-01-minimal-api.md"/>
+        <toc-element topic="002-02-api-documentation.md"/>
+        <toc-element topic="002-03-dto-and-request-validation.md"/>
+        <toc-element topic="002-04-api-versioning.md"/>
+        <toc-element topic="002-05-TP-2.md"/>
+        <toc-element topic="002-06-conclusion.md"/>
+    </toc-element>
+    <toc-element topic="003-00-module-3-data.md">
+        <toc-element topic="003-01-data-per-service.md"/>
+        <toc-element topic="003-02-persistence-options.md"/>
+        <toc-element topic="003-03-schema-migration.md"/>
+        <toc-element topic="003-04-eventual-consistency.md"/>
+        <toc-element topic="003-05-TP-3.md"/>
+        <toc-element topic="003-06-module-3-conclusion.md"/>
+    </toc-element>
+    <toc-element topic="004-00-module-4-interservices-communication.md">
+        <toc-element topic="004-01-http.md"/>
+        <toc-element topic="004-02-Polly.md"/>
+        <toc-element topic="004-03-TP-4.md"/>
+        <toc-element topic="004-04-conclusion.md"/>
+    </toc-element>
+    <toc-element topic="005-00-messaging-and-events.md">
+        <toc-element topic="005-01-2pc-communications.md"/>
+        <toc-element topic="005-02-pub-sub.md"/>
+        <toc-element topic="005-03-message-broker.md"/>
+        <toc-element topic="005-04-eventual-consistency-pattern.md"/>
+        <toc-element topic="005-05-TP-5.md"/>
+        <toc-element topic="005-06-conclusion.md"/>
+    </toc-element>
+    <toc-element topic="006-00-resilience-and-observability.md">
+        <toc-element topic="006-01-health-check.md"/>
+        <toc-element topic="006-02-logging.md"/>
+        <toc-element topic="006-03-telemetry.md"/>
+        <toc-element topic="006-04-prometheus.md"/>
+        <toc-element topic="006-05-TP-6.md"/>
+        <toc-element topic="006-06-conclusion.md"/>
+    </toc-element>
+    <toc-element topic="007-00-secutity.md">
+        <toc-element topic="007-01-authentication-and-authorization.md"/>
+        <toc-element topic="007-02-oauth-and-openid.md"/>
+        <toc-element topic="007-03-jwt.md"/>
+        <toc-element topic="007-04-api-gateway.md"/>
+        <toc-element topic="007-05-TP-7.md"/>
+        <toc-element topic="007-06-conclusion.md"/>
+    </toc-element>
+    <toc-element topic="008-00-local-deployment.md">
+        <toc-element topic="008-01-dockerization.md">
+        </toc-element>
+        <toc-element topic="008-02-docker-compose.md"/>
+        <toc-element topic="008-03-introducing-ci-cd.md"/>
+        <toc-element topic="008-04-TP-8.md"/>
+        <toc-element topic="008-05-conclusion.md"/>
+    </toc-element>
+    <toc-element topic="009-00-final-project.md"/>
+    <toc-element topic="010-00-course-conclusion.md"/>
+    <toc-element topic="011-00-bonus-1-tests.md">
+        <toc-element topic="011-01-unit-test.md"/>
+        <toc-element topic="011-02-integration-test.md"/>
+        <toc-element topic="011-03-contract-test.md"/>
+        <toc-element topic="011-04-TP-9.md"/>
+        <toc-element topic="011-05-conclusion.md"/>
+    </toc-element>
+    <toc-element topic="012-00-additional-subjects.md">
+        <toc-element topic="012-01-cqrs.md"/>
+        <toc-element topic="012-02-acl.md"/>
+        <toc-element topic="012-03-distributed-config.md"/>
+        <toc-element topic="012-04-managing-secrets.md"/>
+        <toc-element topic="012-05-performance-and-load-test.md"/>
+        <toc-element topic="012-06-advanced-security.md"/>
+        <toc-element topic="012-07-data-mesh.md"/>
+        <toc-element topic="012-08-TP.md"/>
+    </toc-element>
+</instance-profile>

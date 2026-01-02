@@ -1,0 +1,182 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-01-02T16:43:36.027774"><title>Tests Unitaires (xUnit) | dotNET microservices</title><script type="application/json" id="virtual-toc-data">[{"id":"l-analogie-de-l-horloger","level":0,"title":"L\u0027analogie de l\u0027horloger","anchor":"#l-analogie-de-l-horloger"},{"id":"les-outils-de-l-horloger-xunit-et-moq","level":0,"title":"Les Outils de l\u0027Horloger : xUnit et Moq","anchor":"#les-outils-de-l-horloger-xunit-et-moq"},{"id":"le-pattern-arrange-act-assert-aaa","level":0,"title":"Le Pattern Arrange-Act-Assert (AAA)","anchor":"#le-pattern-arrange-act-assert-aaa"},{"id":"mise-en-pratique-tester-une-logique-de-calcul-de-remise","level":0,"title":"Mise en Pratique : Tester une Logique de Calcul de Remise","anchor":"#mise-en-pratique-tester-une-logique-de-calcul-de-remise"},{"id":"exercice-21-nouvelle-num-rotation-pour-ce-module","level":0,"title":"Exercice 21 (nouvelle numérotation pour ce module)","anchor":"#exercice-21-nouvelle-num-rotation-pour-ce-module"},{"id":"conclusion-de-ce-chapitre","level":0,"title":"Conclusion de ce chapitre","anchor":"#conclusion-de-ce-chapitre"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Tests Unitaires (xUnit) | dotNET microservices"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="dotNET microservices Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/011-01-unit-test.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Tests Unitaires (xUnit) | dotNET microservices"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/011-01-unit-test.html#webpage",
+    "url": "writerside-documentation/011-01-unit-test.html",
+    "name": "Tests Unitaires (xUnit) | dotNET microservices",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "dotNET microservices Help"
+}</script><!-- End Schema.org --></head><body data-id="011-01-unit-test" data-main-title="Tests Unitaires (xUnit)" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="011-00-bonus-1-tests.md|Module bonus 9 : Tests dans une Architecture Microservices"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>dotNET microservices  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="011-01-unit-test" id="011-01-unit-test.md">Tests Unitaires (xUnit)</h1><p id="-k0bz1u_3">Nous voil&agrave; &agrave; la base de notre pyramide des tests. C'est ici que tout commence. Les tests unitaires sont les plus nombreux, les plus rapides &agrave; ex&eacute;cuter et ceux qui vous donneront le feedback le plus imm&eacute;diat lorsque vous &eacute;crivez ou modifiez du code. Ils sont le filet de s&eacute;curit&eacute; qui vous permet de refactoriser en toute confiance.</p><section class="chapter"><h2 id="l-analogie-de-l-horloger" data-toc="l-analogie-de-l-horloger">L'analogie de l'horloger</h2><p id="-k0bz1u_10">Imaginez un horloger qui assemble une montre de luxe. Avant de monter la montre enti&egrave;re, il teste chaque minuscule composant <span class="control" id="-k0bz1u_14">en isolation</span>.</p><ul class="list _bullet" id="-k0bz1u_11"><li class="list__item" id="-k0bz1u_15"><p id="-k0bz1u_18">Il prend un engrenage et v&eacute;rifie qu'il tourne parfaitement sur son axe, sans friction.</p></li><li class="list__item" id="-k0bz1u_16"><p id="-k0bz1u_19">Il prend un ressort et mesure pr&eacute;cis&eacute;ment sa tension.</p></li><li class="list__item" id="-k0bz1u_17"><p id="-k0bz1u_20">Il prend une aiguille et s'assure qu'elle est parfaitement &eacute;quilibr&eacute;e.</p></li></ul><p id="-k0bz1u_12">Il ne teste pas l'engrenage <span class="emphasis" id="-k0bz1u_21">avec</span> le ressort, ni l'aiguille <span class="emphasis" id="-k0bz1u_22">sur</span> le cadran. Il teste chaque <span class="control" id="-k0bz1u_23">unit&eacute;</span> seule. S'il d&eacute;couvre plus tard que la montre ne fonctionne pas, il sait que le probl&egrave;me ne vient pas d'un composant d&eacute;fectueux, mais de la mani&egrave;re dont ils sont assembl&eacute;s.</p><p id="-k0bz1u_13">Un <span class="control" id="-k0bz1u_24">test unitaire</span>, c'est exactement &ccedil;a : tester la plus petite pi&egrave;ce de code possible (une m&eacute;thode, une classe) en * <span class="emphasis" id="-k0bz1u_25">totale isolation</span>* de ses d&eacute;pendances (la base de donn&eacute;es, le r&eacute;seau, le syst&egrave;me de fichiers, les autres classes...).</p></section><section class="chapter"><h2 id="les-outils-de-l-horloger-xunit-et-moq" data-toc="les-outils-de-l-horloger-xunit-et-moq">Les Outils de l'Horloger : xUnit et Moq</h2><p id="-k0bz1u_26">Pour &eacute;crire nos tests unitaires en .NET, nous allons utiliser deux outils principaux :</p><ol class="list _decimal" id="-k0bz1u_27" type="1"><li class="list__item" id="-k0bz1u_28"><p id="-k0bz1u_30"><span class="control" id="-k0bz1u_31">xUnit :</span> C'est notre <span class="control" id="-k0bz1u_32">framework de test</span>. Il fournit les outils pour d&eacute;finir ce qu'est un test (<code class="code" id="-k0bz1u_33">[Fact]</code>, <code class="code" id="-k0bz1u_34">[Theory]</code>), ex&eacute;cuter les tests, et faire des assertions pour v&eacute;rifier les r&eacute;sultats (<code class="code" id="-k0bz1u_35">Assert.Equal</code>, <code class="code" id="-k0bz1u_36">Assert.True</code>, etc.).</p></li><li class="list__item" id="-k0bz1u_29"><p id="-k0bz1u_37"><span class="control" id="-k0bz1u_38">Moq :</span> C'est notre <span class="control" id="-k0bz1u_39">framework de mocking</span>. &quot;To mock&quot; signifie &quot;simuler&quot;. Moq nous permet de cr&eacute;er de faux objets (des &quot;mocks&quot;) qui se font passer pour les d&eacute;pendances r&eacute;elles de notre classe. Si notre <code class="code" id="-k0bz1u_40">OrderService</code> a besoin d'un <code class="code" id="-k0bz1u_41">IProductRepository</code> pour fonctionner, en test unitaire, nous ne lui donnerons pas un vrai repository qui parle &agrave; une base de donn&eacute;es. Nous lui donnerons un <span class="control" id="-k0bz1u_42">mock</span> de <code class="code" id="-k0bz1u_43">IProductRepository</code> que nous contr&ocirc;lerons enti&egrave;rement.</p></li></ol></section><section class="chapter"><h2 id="le-pattern-arrange-act-assert-aaa" data-toc="le-pattern-arrange-act-assert-aaa">Le Pattern Arrange-Act-Assert (AAA)</h2><p id="-k0bz1u_44">Un bon test unitaire suit toujours une structure simple et lisible en trois &eacute;tapes :</p><ul class="list _bullet" id="-k0bz1u_45"><li class="list__item" id="-k0bz1u_46"><p id="-k0bz1u_49"><span class="control" id="-k0bz1u_50">Arrange (Arranger) :</span> Pr&eacute;parez tout ce dont vous avez besoin pour le test. Cr&eacute;ez vos objets, configurez vos mocks pour qu'ils se comportent comme vous le souhaitez.</p></li><li class="list__item" id="-k0bz1u_47"><p id="-k0bz1u_51"><span class="control" id="-k0bz1u_52">Act (Agir) :</span> Ex&eacute;cutez la m&eacute;thode que vous voulez tester. C'est g&eacute;n&eacute;ralement une seule ligne de code.</p></li><li class="list__item" id="-k0bz1u_48"><p id="-k0bz1u_53"><span class="control" id="-k0bz1u_54">Assert (Affirmer) :</span> V&eacute;rifiez que le r&eacute;sultat obtenu est bien celui que vous attendiez.</p></li></ul></section><section class="chapter"><h2 id="mise-en-pratique-tester-une-logique-de-calcul-de-remise" data-toc="mise-en-pratique-tester-une-logique-de-calcul-de-remise">Mise en Pratique : Tester une Logique de Calcul de Remise</h2><p id="-k0bz1u_55">Imaginons que dans notre <code class="code" id="-k0bz1u_59">CatalogService</code>, nous ayons une nouvelle logique pour calculer une remise sur un produit. Cette logique d&eacute;pend du statut du client (est-il un client &quot;VIP&quot; ?). Pour conna&icirc;tre ce statut, notre service d&eacute;pendra d'une autre interface, <code class="code" id="-k0bz1u_60">ICustomerStatusService</code>.</p><section class="procedure-steps"><h3 id="-k0bz1u_56" data-toc="-k0bz1u_56">Écriture de notre premier test unitaire</h3><ol class="list _decimal" id="-k0bz1u_61" type="1"><li class="list__item" id="-k0bz1u_62"><p id="-k0bz1u_66"><span class="control" id="-k0bz1u_67">Cr&eacute;ez un projet de test</span> Dans votre solution, cr&eacute;ez un nouveau projet de type &quot;xUnit Test Project&quot;. Nommez-le <code class="code" id="-k0bz1u_68">CatalogService.Tests</code>. Assurez-vous qu'il r&eacute;f&eacute;rence le projet <code class="code" id="-k0bz1u_69">CatalogService</code>.</p></li><li class="list__item" id="-k0bz1u_63"><p id="-k0bz1u_70"><span class="control" id="-k0bz1u_72">Installez les paquets NuGet n&eacute;cessaires</span> Dans le projet <code class="code" id="-k0bz1u_73">CatalogService.Tests</code>:</p><div class="code-block" data-lang="bash">
+dotnet add package Moq
+</div></li><li class="list__item" id="-k0bz1u_64"><p id="-k0bz1u_74"><span class="control" id="-k0bz1u_76">Cr&eacute;ez le code &agrave; tester dans <code class="code" id="-k0bz1u_77">CatalogService</code></span></p><ul class="list _bullet" id="-k0bz1u_75"><li class="list__item" id="-k0bz1u_78"><p id="-k0bz1u_80">Cr&eacute;ez une interface <code class="code" id="-k0bz1u_82">ICustomerStatusService.cs</code>:</p><div class="code-block" data-lang="csharp">
+// src/CatalogService/Services/ICustomerStatusService.cs
+public interface ICustomerStatusService
+{
+    Task&lt;bool&gt; IsVipCustomerAsync(Guid customerId);
+}
+</div></li><li class="list__item" id="-k0bz1u_79"><p id="-k0bz1u_83">Cr&eacute;ez le service <code class="code" id="-k0bz1u_85">DiscountService.cs</code> qui utilise cette interface :</p><div class="code-block" data-lang="csharp">
+// src/CatalogService/Services/DiscountService.cs
+public class DiscountService
+{
+    private readonly ICustomerStatusService _customerStatusService;
+
+    public DiscountService(ICustomerStatusService customerStatusService)
+    {
+        _customerStatusService = customerStatusService;
+    }
+
+    public async Task&lt;decimal&gt; CalculateDiscountAsync(decimal price, Guid customerId)
+    {
+        if (await _customerStatusService.IsVipCustomerAsync(customerId))
+        {
+            // Les clients VIP ont 20% de remise
+            return price * 0.20m;
+        }
+
+        // Les autres clients ont 5%
+        return price * 0.05m;
+    }
+}
+</div></li></ul></li><li class="list__item" id="-k0bz1u_65"><p id="-k0bz1u_86"><span class="control" id="-k0bz1u_88">&Eacute;crivez la classe de test dans <code class="code" id="-k0bz1u_90">CatalogService.Tests</code></span> Cr&eacute;ez un fichier <code class="code" id="-k0bz1u_89">DiscountServiceTests.cs</code>.</p><div class="code-block" data-lang="csharp">
+using CatalogService.Services;
+using Moq;
+using Xunit;
+
+namespace CatalogService.Tests;
+
+public class DiscountServiceTests
+{
+    [Fact]
+    public async Task CalculateDiscount_ShouldReturn20Percent_ForVipCustomer()
+    {
+        // --- ARRANGE ---
+        var customerId = Guid.NewGuid();
+        var productPrice = 100m;
+        var expectedDiscount = 20m;
+
+        // Crée un mock de notre dépendance
+        var mockCustomerStatusService = new Mock&lt;ICustomerStatusService&gt;();
+
+        // Configure le mock : quand la méthode IsVipCustomerAsync est appelée
+        // avec n'importe quel GUID, elle doit retourner &quot;true&quot;.
+        mockCustomerStatusService
+            .Setup(s =&gt; s.IsVipCustomerAsync(It.IsAny&lt;Guid&gt;()))
+            .ReturnsAsync(true);
+
+        // Crée l'instance de notre service, en lui injectant le mock
+        var discountService = new DiscountService(mockCustomerStatusService.Object);
+
+        // --- ACT ---
+        var actualDiscount = await discountService.CalculateDiscountAsync(productPrice, customerId);
+
+        // --- ASSERT ---
+        Assert.Equal(expectedDiscount, actualDiscount);
+    }
+
+    [Theory]
+    [InlineData(100, 5)]   // Prix de 100, remise attendue de 5
+    [InlineData(200, 10)]  // Prix de 200, remise attendue de 10
+    public async Task CalculateDiscount_ShouldReturn5Percent_ForRegularCustomer(decimal price, decimal expectedDiscount)
+    {
+        // --- ARRANGE ---
+        var mockCustomerStatusService = new Mock&lt;ICustomerStatusService&gt;();
+
+        // On configure le mock pour simuler un client non-VIP
+        mockCustomerStatusService
+            .Setup(s =&gt; s.IsVipCustomerAsync(It.IsAny&lt;Guid&gt;()))
+            .ReturnsAsync(false);
+
+        var discountService = new DiscountService(mockCustomerStatusService.Object);
+
+        // --- ACT ---
+        var actualDiscount = await discountService.CalculateDiscountAsync(price, Guid.NewGuid());
+
+        // --- ASSERT ---
+        Assert.Equal(expectedDiscount, actualDiscount);
+    }
+}
+</div></li></ol><ol class="list _decimal"></ol></section><p id="-k0bz1u_57">En lan&ccedil;ant les tests depuis votre IDE ou avec <code class="code" id="-k0bz1u_91">dotnet test</code>, vous verrez que les deux tests passent. Ils se sont ex&eacute;cut&eacute;s en quelques millisecondes car ils n'ont fait aucun appel r&eacute;seau ou base de donn&eacute;es. Nous avons test&eacute; la logique de <code class="code" id="-k0bz1u_92">DiscountService</code> en <span class="control" id="-k0bz1u_93">totale isolation</span>.</p><style>.theme-dark .plantuml > svg {filter: hue-rotate(180deg) invert(0.9);}div.plantuml {overflow-x: auto;}</style><div class="plantuml"><?xml version="1.0" encoding="us-ascii" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="312px" preserveAspectRatio="none" style="width:397px;height:312px;background:#FFFFFF;" version="1.1" viewBox="0 0 397 312" width="397px" zoomAndPan="magnify"><defs/><g><!--class Tests--><g id="elem_Tests"><rect codeLine="4" fill="#F1F1F1" height="48" id="Tests" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="176" x="92" y="7"/><ellipse cx="107" cy="23" fill="#C2C2C2" rx="11" ry="11" style="stroke:#181818;stroke-width:1.0;"/><path d="M109.9731,28.6431 Q109.3921,28.9419 108.7529,29.0913 Q108.1138,29.2407 107.4082,29.2407 Q104.9014,29.2407 103.5815,27.5889 Q102.2617,25.937 102.2617,22.8159 Q102.2617,19.6865 103.5815,18.0347 Q104.9014,16.3828 107.4082,16.3828 Q108.1138,16.3828 108.7612,16.5322 Q109.4087,16.6816 109.9731,16.9805 L109.9731,19.7031 Q109.3423,19.1221 108.7488,18.8523 Q108.1553,18.5825 107.5244,18.5825 Q106.1797,18.5825 105.4949,19.6492 Q104.8101,20.7158 104.8101,22.8159 Q104.8101,24.9077 105.4949,25.9744 Q106.1797,27.041 107.5244,27.041 Q108.1553,27.041 108.7488,26.7712 Q109.3423,26.5015 109.9731,25.9204 Z " fill="#000000"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="144" x="121" y="28.291">DiscountServiceTests</text><line style="stroke:#181818;stroke-width:0.5;" x1="93" x2="267" y1="39" y2="39"/><line style="stroke:#181818;stroke-width:0.5;" x1="93" x2="267" y1="47" y2="47"/></g><!--class SUT--><g id="elem_SUT"><rect codeLine="5" fill="#F1F1F1" height="48" id="SUT" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="140" x="7" y="132"/><ellipse cx="22" cy="148" fill="#C2C2C2" rx="11" ry="11" style="stroke:#181818;stroke-width:1.0;"/><path d="M24.9731,153.6431 Q24.3921,153.9419 23.7529,154.0913 Q23.1138,154.2407 22.4082,154.2407 Q19.9014,154.2407 18.5815,152.5889 Q17.2617,150.937 17.2617,147.8159 Q17.2617,144.6865 18.5815,143.0347 Q19.9014,141.3828 22.4082,141.3828 Q23.1138,141.3828 23.7612,141.5322 Q24.4087,141.6816 24.9731,141.9805 L24.9731,144.7031 Q24.3423,144.1221 23.7488,143.8523 Q23.1553,143.5825 22.5244,143.5825 Q21.1797,143.5825 20.4949,144.6492 Q19.8101,145.7158 19.8101,147.8159 Q19.8101,149.9077 20.4949,150.9744 Q21.1797,152.041 22.5244,152.041 Q23.1553,152.041 23.7488,151.7712 Q24.3423,151.5015 24.9731,150.9204 Z " fill="#000000"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="108" x="36" y="153.291">DiscountService</text><line style="stroke:#181818;stroke-width:0.5;" x1="8" x2="146" y1="164" y2="164"/><line style="stroke:#181818;stroke-width:0.5;" x1="8" x2="146" y1="172" y2="172"/></g><!--class Dep--><g id="elem_Dep"><rect codeLine="6" fill="#F1F1F1" height="48" id="Dep" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="193" x="87.5" y="257"/><ellipse cx="102.5" cy="273" fill="#B1B1B1" rx="11" ry="11" style="stroke:#181818;stroke-width:1.0;"/><path d="M98.4277,268.7651 L98.4277,266.6069 L105.8071,266.6069 L105.8071,268.7651 L103.3418,268.7651 L103.3418,276.8418 L105.8071,276.8418 L105.8071,279 L98.4277,279 L98.4277,276.8418 L100.8931,276.8418 L100.8931,268.7651 Z " fill="#000000"/><text fill="#000000" font-family="sans-serif" font-size="14" font-style="italic" lengthAdjust="spacing" textLength="161" x="116.5" y="278.291">ICustomerStatusService</text><line style="stroke:#181818;stroke-width:0.5;" x1="88.5" x2="279.5" y1="289" y2="289"/><line style="stroke:#181818;stroke-width:0.5;" x1="88.5" x2="279.5" y1="297" y2="297"/></g><!--class MockDep--><g id="elem_MockDep"><rect codeLine="7" fill="#F1F1F1" height="48" id="MockDep" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="204" x="182" y="132"/><ellipse cx="197" cy="148" fill="#C2C2C2" rx="11" ry="11" style="stroke:#181818;stroke-width:1.0;"/><path d="M199.9731,153.6431 Q199.3921,153.9419 198.7529,154.0913 Q198.1138,154.2407 197.4082,154.2407 Q194.9014,154.2407 193.5815,152.5889 Q192.2617,150.937 192.2617,147.8159 Q192.2617,144.6865 193.5815,143.0347 Q194.9014,141.3828 197.4082,141.3828 Q198.1138,141.3828 198.7612,141.5322 Q199.4087,141.6816 199.9731,141.9805 L199.9731,144.7031 Q199.3423,144.1221 198.7488,143.8523 Q198.1553,143.5825 197.5244,143.5825 Q196.1797,143.5825 195.4949,144.6492 Q194.8101,145.7158 194.8101,147.8159 Q194.8101,149.9077 195.4949,150.9744 Q196.1797,152.041 197.5244,152.041 Q198.1553,152.041 198.7488,151.7712 Q199.3423,151.5015 199.9731,150.9204 Z " fill="#000000"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="36" x="211" y="153.291">Mock</text><rect fill="#FFFFFF" height="16.1328" style="stroke:#181818;stroke-width:1.0;stroke-dasharray:2.0,2.0;" width="134" x="255" y="129"/><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="132" x="256" y="141.6016">ICustomerStatusService</text><line style="stroke:#181818;stroke-width:0.5;" x1="183" x2="385" y1="164" y2="164"/><line style="stroke:#181818;stroke-width:0.5;" x1="183" x2="385" y1="172" y2="172"/></g><!--link Tests to SUT--><g id="link_Tests_SUT"><path codeLine="9" d="M160.38,55.42 C142.06,77.31 118.7027,105.2003 100.3927,127.0603 " fill="none" id="Tests-to-SUT" style="stroke:#181818;stroke-width:1.0;stroke-dasharray:7.0,7.0;"/><polygon fill="#181818" points="96.54,131.66,105.3855,127.329,99.7506,127.827,99.2526,122.1921,96.54,131.66" style="stroke:#181818;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31" x="135.67" y="98.5684">teste</text></g><!--link SUT to Dep--><g id="link_SUT_Dep"><path codeLine="10" d="M69.63,180.46 C66.54,194.94 65.39,213.3 74,227 C81.89,239.57 88.4766,246.2501 101.4666,253.6501 " fill="none" id="SUT-to-Dep" style="stroke:#181818;stroke-width:1.0;stroke-dasharray:7.0,7.0;"/><polygon fill="#181818" points="106.68,256.62,100.8398,248.6895,102.3355,254.1451,96.8799,255.6407,106.68,256.62" style="stroke:#181818;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="65" x="75" y="223.5684">d&#233;pend de</text></g><!--reverse link SUT to Dep--><g id="link_SUT_Dep"><path codeLine="13" d="M122.1074,187.67 C133.3274,196.14 135.65,199.09 145,210 C157.04,224.05 167.1,242.39 173.98,256.78 " fill="none" id="SUT-backto-Dep" style="stroke:#181818;stroke-width:1.0;"/><polygon fill="none" points="112.53,180.44,114.9087,187.2475,122.1074,187.67,119.7287,180.8625,112.53,180.44" style="stroke:#181818;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="42" x="157.75" y="223.5684">injecte</text></g><!--link Tests to MockDep--><g id="link_Tests_MockDep"><path codeLine="11" d="M199.81,55.42 C218.31,77.31 241.9164,105.2179 260.3964,127.0779 " fill="none" id="Tests-to-MockDep" style="stroke:#181818;stroke-width:1.0;stroke-dasharray:7.0,7.0;"/><polygon fill="#181818" points="264.27,131.66,261.5143,122.2045,261.042,127.8416,255.4049,127.3693,264.27,131.66" style="stroke:#181818;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="106" x="239.23" y="98.5684">cr&#233;e et configure</text></g><!--link MockDep to Dep--><g id="link_MockDep_Dep"><path codeLine="12" d="M269.41,180.43 C260.36,194.39 248.17,212.21 236,227 C227.65,237.15 230.4322,234.9163 221.4822,243.8463 " fill="none" id="MockDep-to-Dep" style="stroke:#181818;stroke-width:1.0;stroke-dasharray:7.0,7.0;"/><polygon fill="none" points="208.74,256.56,225.72,248.0937,217.2443,239.5989,208.74,256.56" style="stroke:#181818;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="74" x="249.81" y="223.5684">impl&#233;mente</text></g><!--SRC=[TOqn4i8W44LxJh53RmxWE6bCOs4LFG2pMHKLoB2BbHVAEN8n8MEYXNRi_u_t-MPzRw9nu88FU8d14KXCf1JU3JFenZA6vAMb-B181s9X3OPXUlsX9g0z7fJrGl5aa43ljeabwsChHX9_amtrisWVyBRvZTOJMu32gsaVggekGx06BJaWhSfLqWoLj1k7ddm7NQu-NzwM0c0S1m8ImE1FzfnY1kUwgfwBoBh-FWwE_3mILgkbyrV2dBy0]--></g></svg></div></section><section class="chapter"><h2 id="exercice-21-nouvelle-num-rotation-pour-ce-module" data-toc="exercice-21-nouvelle-num-rotation-pour-ce-module">Exercice 21 (nouvelle num&eacute;rotation pour ce module)</h2><p id="-k0bz1u_94">Vous devez cr&eacute;er une classe <code class="code" id="-k0bz1u_97">ProductCreationValidator</code> dans le <code class="code" id="-k0bz1u_98">CatalogService</code>. Son r&ocirc;le est de valider si un nouveau produit peut &ecirc;tre cr&eacute;&eacute;. Une des r&egrave;gles est qu'un produit ne peut pas &ecirc;tre cr&eacute;&eacute; si un autre produit avec le m&ecirc;me nom existe d&eacute;j&agrave;. Pour v&eacute;rifier cela, le validateur d&eacute;pend d'une interface <code class="code" id="-k0bz1u_99">IProductRepository</code>.</p><ol class="list _decimal" id="-k0bz1u_95" type="1"><li class="list__item" id="-k0bz1u_100"><p id="-k0bz1u_105"><span class="control" id="-k0bz1u_106">Cr&eacute;ez l'interface <code class="code" id="-k0bz1u_108">IProductRepository</code></span> avec une seule m&eacute;thode : <code class="code" id="-k0bz1u_107">Task&lt;bool&gt; DoesProductExistWithNameAsync(string name);</code>.</p></li><li class="list__item" id="-k0bz1u_101"><p id="-k0bz1u_109"><span class="control" id="-k0bz1u_110">Cr&eacute;ez la classe <code class="code" id="-k0bz1u_115">ProductCreationValidator</code></span> qui prend <code class="code" id="-k0bz1u_111">IProductRepository</code> dans son constructeur. Elle aura une m&eacute;thode <code class="code" id="-k0bz1u_112">Task&lt;bool&gt; IsValidAsync(string productName);</code> qui retourne <code class="code" id="-k0bz1u_113">true</code> si le nom est valide (n'existe pas d&eacute;j&agrave;), et <code class="code" id="-k0bz1u_114">false</code> sinon.</p></li><li class="list__item" id="-k0bz1u_102"><p id="-k0bz1u_116"><span class="control" id="-k0bz1u_117">Cr&eacute;ez une classe de test <code class="code" id="-k0bz1u_118">ProductCreationValidatorTests</code></span>.</p></li><li class="list__item" id="-k0bz1u_103"><p id="-k0bz1u_119"><span class="control" id="-k0bz1u_120">&Eacute;crivez un test unitaire</span> pour le cas o&ugrave; le nom du produit n'existe pas encore. Le test doit v&eacute;rifier que <code class="code" id="-k0bz1u_121">IsValidAsync</code> retourne <code class="code" id="-k0bz1u_122">true</code>.</p></li><li class="list__item" id="-k0bz1u_104"><p id="-k0bz1u_123"><span class="control" id="-k0bz1u_124">&Eacute;crivez un test unitaire</span> pour le cas o&ugrave; le nom du produit existe d&eacute;j&agrave;. Le test doit v&eacute;rifier que <code class="code" id="-k0bz1u_125">IsValidAsync</code> retourne <code class="code" id="-k0bz1u_126">false</code>.</p></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-21" data-toc="correction-exercice-21">Correction exercice 21</h3></div><div class="collapse__content"><ol class="list _decimal" id="-k0bz1u_127" type="1"><li class="list__item" id="-k0bz1u_128"><p id="-k0bz1u_131"><span class="control" id="-k0bz1u_133">Interface <code class="code" id="-k0bz1u_134">IProductRepository</code> (dans <code class="code" id="-k0bz1u_135">CatalogService</code>)</span></p><div class="code-block" data-lang="csharp">
+public interface IProductRepository
+{
+    Task&lt;bool&gt; DoesProductExistWithNameAsync(string name);
+}
+</div></li><li class="list__item" id="-k0bz1u_129"><p id="-k0bz1u_136"><span class="control" id="-k0bz1u_138">Classe <code class="code" id="-k0bz1u_139">ProductCreationValidator</code> (dans <code class="code" id="-k0bz1u_140">CatalogService</code>)</span></p><div class="code-block" data-lang="csharp">
+public class ProductCreationValidator
+{
+    private readonly IProductRepository _repository;
+
+    public ProductCreationValidator(IProductRepository repository)
+    {
+        _repository = repository;
+    }
+
+    public async Task&lt;bool&gt; IsValidAsync(string productName)
+    {
+        if (string.IsNullOrWhiteSpace(productName))
+        {
+            return false;
+        }
+
+        // Le nom est valide s'il n'existe PAS déjà
+        return !await _repository.DoesProductExistWithNameAsync(productName);
+    }
+}
+</div></li><li class="list__item" id="-k0bz1u_130"><p id="-k0bz1u_141"><span class="control" id="-k0bz1u_143">Classe de test <code class="code" id="-k0bz1u_144">ProductCreationValidatorTests</code> (dans <code class="code" id="-k0bz1u_145">CatalogService.Tests</code>)</span></p><div class="code-block" data-lang="csharp">
+using Moq;
+using Xunit;
+
+public class ProductCreationValidatorTests
+{
+    private readonly Mock&lt;IProductRepository&gt; _mockRepository;
+    private readonly ProductCreationValidator _validator;
+
+    // Le constructeur du test est exécuté avant chaque test,
+    // c'est un bon endroit pour initialiser des objets partagés.
+    public ProductCreationValidatorTests()
+    {
+        _mockRepository = new Mock&lt;IProductRepository&gt;();
+        _validator = new ProductCreationValidator(_mockRepository.Object);
+    }
+
+    [Fact]
+    public async Task IsValidAsync_ShouldReturnTrue_WhenProductNameIsUnique()
+    {
+        // Arrange
+        var uniqueProductName = &quot;Un super produit unique&quot;;
+        // Configure le mock pour simuler que le nom n'existe pas
+        _mockRepository
+            .Setup(r =&gt; r.DoesProductExistWithNameAsync(uniqueProductName))
+            .ReturnsAsync(false);
+
+        // Act
+        var isValid = await _validator.IsValidAsync(uniqueProductName);
+
+        // Assert
+        Assert.True(isValid);
+    }
+
+    [Fact]
+    public async Task IsValidAsync_ShouldReturnFalse_WhenProductNameAlreadyExists()
+    {
+        // Arrange
+        var existingProductName = &quot;Un produit qui existe déjà&quot;;
+        // Configure le mock pour simuler que le nom existe
+        _mockRepository
+            .Setup(r =&gt; r.DoesProductExistWithNameAsync(existingProductName))
+            .ReturnsAsync(true);
+
+        // Act
+        var isValid = await _validator.IsValidAsync(existingProductName);
+
+        // Assert
+        Assert.False(isValid);
+    }
+}
+</div></li></ol></div></div></section></section><section class="chapter"><h2 id="conclusion-de-ce-chapitre" data-toc="conclusion-de-ce-chapitre">Conclusion de ce chapitre</h2><p id="-k0bz1u_146">Les tests unitaires sont votre premi&egrave;re et plus importante ligne de d&eacute;fense contre les r&eacute;gressions. Vous savez maintenant comment &eacute;crire des tests rapides, cibl&eacute;s et isol&eacute;s en utilisant xUnit et Moq. Cette pratique vous donne une confiance immense pour modifier et refactoriser votre code, et elle encourage naturellement une meilleure conception logicielle (d&eacute;pendances sur des abstractions, classes avec une seule responsabilit&eacute;).</p><p id="-k0bz1u_147">Cependant, l'horloger sait que m&ecirc;me si tous ses engrenages sont parfaits, il doit quand m&ecirc;me tester si le m&eacute;canisme complet fonctionne une fois assembl&eacute;. C'est le r&ocirc;le des tests d'int&eacute;gration, que nous aborderons dans le chapitre suivant.</p></section><div class="last-modified">04 septembre 2025</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="011-00-bonus-1-tests.html" class="navigation-links__prev">Module bonus 9 : Tests dans une Architecture Microservices</a><a href="011-02-integration-test.html" class="navigation-links__next">Tests d'Int&eacute;gration (WebApplicationFactory)</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.js"></script></body></html>

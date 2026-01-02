@@ -1,0 +1,123 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-01-02T16:43:36.071137"><title>JSON Web Tokens (JWT) | dotNET microservices</title><script type="application/json" id="virtual-toc-data">[{"id":"l-analogie-du-bracelet-de-festival","level":0,"title":"L\u0027analogie du bracelet de festival","anchor":"#l-analogie-du-bracelet-de-festival"},{"id":"la-structure-d-un-jwt","level":0,"title":"La Structure d\u0027un JWT","anchor":"#la-structure-d-un-jwt"},{"id":"comment-la-validation-fonctionne-t-elle","level":0,"title":"Comment la validation fonctionne-t-elle ?","anchor":"#comment-la-validation-fonctionne-t-elle"},{"id":"validation-de-jwt-dans-asp-net-core","level":0,"title":"Validation de JWT dans ASP.NET Core","anchor":"#validation-de-jwt-dans-asp-net-core"},{"id":"exercice-23-utiliser-les-claims-pour-l-autorisation","level":0,"title":"Exercice 23 : Utiliser les claims pour l\u0027autorisation","anchor":"#exercice-23-utiliser-les-claims-pour-l-autorisation"},{"id":"conclusion-de-ce-chapitre","level":0,"title":"Conclusion de ce chapitre","anchor":"#conclusion-de-ce-chapitre"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="JSON Web Tokens (JWT) | dotNET microservices"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="dotNET microservices Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/007-03-jwt.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="JSON Web Tokens (JWT) | dotNET microservices"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/007-03-jwt.html#webpage",
+    "url": "writerside-documentation/007-03-jwt.html",
+    "name": "JSON Web Tokens (JWT) | dotNET microservices",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "dotNET microservices Help"
+}</script><!-- End Schema.org --></head><body data-id="007-03-jwt" data-main-title="JSON Web Tokens (JWT)" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="007-00-secutity.md|Module 7 : Sécurité des Microservices"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>dotNET microservices  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="007-03-jwt" id="007-03-jwt.md">JSON Web Tokens (JWT)</h1><p id="x7e5yf_3">OAuth2 et OIDC sont des protocoles, des ensembles de r&egrave;gles pour les &eacute;changes. Mais quelle forme prend le &quot;pass&quot; que le serveur d'identit&eacute; remet au client ? Le format le plus courant est, de loin, le <span class="control" id="x7e5yf_11">JSON Web Token</span>, souvent prononc&eacute; &quot; jot&quot; et abr&eacute;g&eacute; <span class="control" id="x7e5yf_12">JWT</span>.</p><p id="x7e5yf_4">Un JWT est un standard ouvert (RFC 7519) qui d&eacute;finit un moyen compact et autonome de transmettre en toute s&eacute;curit&eacute; des informations entre des parties sous la forme d'un objet JSON. &quot;Autonome&quot; est le mot cl&eacute; : toutes les informations n&eacute;cessaires sont dans le jeton lui-m&ecirc;me.</p><section class="chapter"><h2 id="l-analogie-du-bracelet-de-festival" data-toc="l-analogie-du-bracelet-de-festival">L'analogie du bracelet de festival</h2><p id="x7e5yf_13">Imaginez un festival de musique de plusieurs jours. &Agrave; l'entr&eacute;e, on vous met un bracelet infalsifiable.</p><ul class="list _bullet" id="x7e5yf_14"><li class="list__item" id="x7e5yf_16"><p id="x7e5yf_20"><span class="control" id="x7e5yf_21">Compact :</span> Il est petit et ne vous g&ecirc;ne pas.</p></li><li class="list__item" id="x7e5yf_17"><p id="x7e5yf_22"><span class="control" id="x7e5yf_23">Autonome :</span> Pour acc&eacute;der &agrave; une sc&egrave;ne, vous n'avez pas besoin de retourner &agrave; l'entr&eacute;e principale pour qu'ils v&eacute;rifient votre billet. L'agent de s&eacute;curit&eacute; de la sc&egrave;ne regarde simplement votre bracelet. Toutes les informations sont dessus.</p></li><li class="list__item" id="x7e5yf_18"><p id="x7e5yf_24"><span class="control" id="x7e5yf_25">Contient des informations (claims) :</span> Le bracelet peut avoir une couleur ou un symbole indiquant votre niveau d'acc&egrave;s (&quot;Acc&egrave;s VIP&quot;, &quot;Acc&egrave;s standard&quot;), votre &acirc;ge (&quot;+18 ans&quot; pour acheter de l'alcool), et une date de validit&eacute;.</p></li><li class="list__item" id="x7e5yf_19"><p id="x7e5yf_26"><span class="control" id="x7e5yf_27">S&eacute;curis&eacute; :</span> Il est con&ccedil;u pour &ecirc;tre difficile &agrave; contrefaire. Il y a un hologramme ou un sceau de s&eacute;curit&eacute; (la * <span class="emphasis" id="x7e5yf_28">signature</span>*). L'agent de s&eacute;curit&eacute; n'a pas besoin de conna&icirc;tre les d&eacute;tails de votre achat, il a juste besoin de v&eacute;rifier que le sceau est authentique pour savoir que le bracelet a &eacute;t&eacute; &eacute;mis par une autorit&eacute; de confiance ( l'organisateur du festival).</p></li></ul><p id="x7e5yf_15">Un JWT est exactement ce bracelet. Un service qui re&ccedil;oit un JWT n'a pas besoin de rappeler le serveur d'identit&eacute; pour le valider. Il peut v&eacute;rifier son authenticit&eacute; par lui-m&ecirc;me, ce qui le rend extr&ecirc;mement efficace dans une architecture microservices.</p></section><section class="chapter"><h2 id="la-structure-d-un-jwt" data-toc="la-structure-d-un-jwt">La Structure d'un JWT</h2><p id="x7e5yf_29">Un JWT est une longue cha&icirc;ne de caract&egrave;res compos&eacute;e de trois parties, s&eacute;par&eacute;es par des points (<code class="code" id="x7e5yf_33">.</code>) : <code class="code" id="x7e5yf_34">xxxxx.yyyyy.zzzzz</code></p><p id="x7e5yf_30"><code class="code" id="x7e5yf_35">Header.Payload.Signature</code></p><p id="x7e5yf_31">Vous pouvez copier n'importe quel JWT et le coller sur le site <a href="https://jwt.io" id="x7e5yf_36" data-external="true" rel="noopener noreferrer" target="_blank">jwt.io</a> pour voir son contenu d&eacute;cod&eacute;.</p><ol class="list _decimal" id="x7e5yf_32" type="1"><li class="list__item" id="x7e5yf_37"><p id="x7e5yf_40"><span class="control" id="x7e5yf_43">Header (En-t&ecirc;te)</span> Un objet JSON (encod&eacute; en Base64Url) qui contient les m&eacute;tadonn&eacute;es du jeton.</p><ul class="list _bullet" id="x7e5yf_41"><li class="list__item" id="x7e5yf_44"><p id="x7e5yf_46"><code class="code" id="x7e5yf_47">alg</code>: L'algorithme de signature utilis&eacute; (ex: <code class="code" id="x7e5yf_48">HS256</code>, <code class="code" id="x7e5yf_49">RS256</code>).</p></li><li class="list__item" id="x7e5yf_45"><p id="x7e5yf_50"><code class="code" id="x7e5yf_51">typ</code>: Le type de jeton, qui est toujours <code class="code" id="x7e5yf_52">JWT</code>.</p></li></ul><p id="x7e5yf_42">Exemple : <code class="code" id="x7e5yf_53">{&quot;alg&quot;: &quot;HS256&quot;, &quot;typ&quot;: &quot;JWT&quot;}</code></p></li><li class="list__item" id="x7e5yf_38"><p id="x7e5yf_54"><span class="control" id="x7e5yf_59">Payload (Charge utile)</span> Un objet JSON (encod&eacute; en Base64Url) qui contient les <span class="control" id="x7e5yf_60">claims</span>. Les claims sont les informations sur l'utilisateur et ses autorisations. Il existe trois types de claims :</p><ul class="list _bullet" id="x7e5yf_55"><li class="list__item" id="x7e5yf_61"><p id="x7e5yf_64"><span class="control" id="x7e5yf_65">Registered Claims :</span> Des claims standards, recommand&eacute;s (ex: <code class="code" id="x7e5yf_66">iss</code> - l'&eacute;metteur, <code class="code" id="x7e5yf_67">sub</code> - le sujet/ID utilisateur, <code class="code" id="x7e5yf_68">exp</code> - la date d'expiration).</p></li><li class="list__item" id="x7e5yf_62"><p id="x7e5yf_69"><span class="control" id="x7e5yf_70">Public Claims :</span> Des claims d&eacute;finis publiquement (par exemple dans le registre IANA) pour &eacute;viter les collisions.</p></li><li class="list__item" id="x7e5yf_63"><p id="x7e5yf_71"><span class="control" id="x7e5yf_72">Private Claims :</span> Des claims personnalis&eacute;s, d&eacute;finis par votre application (ex: <code class="code" id="x7e5yf_73">role</code>, <code class="code" id="x7e5yf_74">tenantId</code>).</p></li></ul><p id="x7e5yf_56">Exemple :</p><div class="code-block" data-lang="json">
+{
+  &quot;sub&quot;: &quot;1234567890&quot;,
+  &quot;name&quot;: &quot;John Doe&quot;,
+  &quot;iat&quot;: 1516239022,
+  &quot;exp&quot;: 1516242622,
+  &quot;role&quot;: &quot;admin&quot;,
+  &quot;permission&quot;: [&quot;read:products&quot;, &quot;write:products&quot;]
+}
+</div><aside class="prompt" data-type="warning" data-title="" id="x7e5yf_58"><p>Le Header et le Payload sont simplement encod&eacute;s en Base64Url, ils ne sont **PAS chiffr&eacute;s**. N'importe qui peut les d&eacute;coder. **Ne mettez jamais d'informations sensibles (comme un mot de passe ou un num&eacute;ro de carte de cr&eacute;dit) dans un JWT !**</p></aside></li><li class="list__item" id="x7e5yf_39"><p id="x7e5yf_75"><span class="control" id="x7e5yf_78">Signature</span> C'est la partie la plus importante pour la s&eacute;curit&eacute;. Pour la cr&eacute;er, on prend :</p><ul class="list _bullet" id="x7e5yf_76"><li class="list__item" id="x7e5yf_79"><p id="x7e5yf_83">L'en-t&ecirc;te encod&eacute;</p></li><li class="list__item" id="x7e5yf_80"><p id="x7e5yf_84">Le payload encod&eacute;</p></li><li class="list__item" id="x7e5yf_81"><p id="x7e5yf_85">Un <span class="control" id="x7e5yf_86">secret</span> (connu uniquement du serveur d'identit&eacute; et de l'API qui doit valider le jeton)</p></li><li class="list__item" id="x7e5yf_82"><p id="x7e5yf_87">On passe le tout dans l'algorithme de signature sp&eacute;cifi&eacute; dans l'en-t&ecirc;te.</p></li></ul><p id="x7e5yf_77"><code class="code" id="x7e5yf_88">Signature = HMACSHA256(base64UrlEncode(header) + &quot;.&quot; + base64UrlEncode(payload), secret)</code></p></li></ol></section><section class="chapter"><h2 id="comment-la-validation-fonctionne-t-elle" data-toc="comment-la-validation-fonctionne-t-elle">Comment la validation fonctionne-t-elle ?</h2><p id="x7e5yf_89">Quand votre microservice re&ccedil;oit un JWT, il effectue les v&eacute;rifications suivantes :</p><ol class="list _decimal" id="x7e5yf_90" type="1"><li class="list__item" id="x7e5yf_92"><p id="x7e5yf_94"><span class="control" id="x7e5yf_95">Validation de la signature :</span> Il prend le header et le payload re&ccedil;us, utilise le <span class="control" id="x7e5yf_96">m&ecirc;me secret</span> et le m&ecirc;me algorithme pour recalculer la signature. Si la signature qu'il a calcul&eacute;e est identique &agrave; celle du jeton, il sait que le jeton est <span class="control" id="x7e5yf_97">authentique</span> et n'a <span class="control" id="x7e5yf_98">pas &eacute;t&eacute; modifi&eacute;</span> en transit.</p></li><li class="list__item" id="x7e5yf_93"><p id="x7e5yf_99"><span class="control" id="x7e5yf_100">Validation des claims standards :</span> Il v&eacute;rifie que le jeton n'a pas expir&eacute; (<code class="code" id="x7e5yf_101">exp</code>), qu'il a &eacute;t&eacute; &eacute;mis par la bonne autorit&eacute; (<code class="code" id="x7e5yf_102">iss</code>), etc.</p></li></ol><p id="x7e5yf_91">Si toutes ces v&eacute;rifications r&eacute;ussissent, le service peut faire confiance aux claims contenus dans le payload et les utiliser pour l' <span class="control" id="x7e5yf_103">autorisation</span>.</p></section><section class="chapter"><h2 id="validation-de-jwt-dans-asp-net-core" data-toc="validation-de-jwt-dans-asp-net-core">Validation de JWT dans ASP.NET Core</h2><p id="x7e5yf_104">Mettre en place la validation de JWT dans une API ASP.NET Core est tr&egrave;s simple.</p><section class="procedure-steps"><h3 id="x7e5yf_105" data-toc="x7e5yf_105">Sécuriser le CatalogService avec JWT</h3><ol class="list _decimal" id="x7e5yf_107" type="1"><li class="list__item" id="x7e5yf_108"><p id="x7e5yf_112"><span class="control" id="x7e5yf_114">Installez le paquet NuGet</span> Dans le projet <code class="code" id="x7e5yf_115">CatalogService</code>:</p><div class="code-block" data-lang="bash">
+dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer
+</div></li><li class="list__item" id="x7e5yf_109"><p id="x7e5yf_116"><span class="control" id="x7e5yf_118">Configurez l'authentification dans <code class="code" id="x7e5yf_119">Program.cs</code></span></p><div class="code-block" data-lang="csharp">
+// src/CatalogService/Program.cs
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+
+// ...
+var builder = WebApplication.CreateBuilder(args);
+
+// --- DEBUT CONFIGURATION JWT ---
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =&gt;
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            // Vérifie que la clé de signature est valide
+            ValidateIssuerSigningKey = true,
+            // La clé secrète qui doit correspondre à celle du serveur d'identité
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(
+                builder.Configuration[&quot;Jwt:Key&quot;]!)),
+
+            // Ne valide pas l'émetteur pour cet exemple simple
+            ValidateIssuer = false, 
+            // Ne valide pas l'audience pour cet exemple simple
+            ValidateAudience = false 
+        };
+    });
+// --- FIN CONFIGURATION JWT ---
+
+builder.Services.AddControllers();
+// ...
+var app = builder.Build();
+
+// ...
+// Active les middlewares d'authentification et d'autorisation
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
+// ...
+</div></li><li class="list__item" id="x7e5yf_110"><p id="x7e5yf_120"><span class="control" id="x7e5yf_123">Ajoutez la configuration dans <code class="code" id="x7e5yf_125">appsettings.json</code></span> <span class="control" id="x7e5yf_124">Ne jamais stocker de secrets dans le code !</span></p><div class="code-block" data-lang="json">
+{
+  // ...,
+  &quot;Jwt&quot;: {
+    &quot;Key&quot;: &quot;CeciEstUnSecretSuperLongEtDifficileADevinerPourHS256&quot;
+  }
+}
+</div><aside class="prompt" data-type="tip" data-title="" id="x7e5yf_122"><p>Pour une cl&eacute; HS256, la longueur recommand&eacute;e est d'au moins 256 bits (32 caract&egrave;res ASCII).</p></aside></li><li class="list__item" id="x7e5yf_111"><p id="x7e5yf_126"><span class="control" id="x7e5yf_128">Prot&eacute;gez vos endpoints</span> Ajoutez l'attribut <code class="code" id="x7e5yf_129">[Authorize]</code> &agrave; vos controllers ou &agrave; vos actions.</p><div class="code-block" data-lang="csharp">
+// src/CatalogService/Controllers/ProductsController.cs
+using Microsoft.AspNetCore.Authorization;
+
+[ApiController]
+[Route(&quot;api/[controller]&quot;)]
+[Authorize] // &lt;-- TOUS les endpoints de ce controller sont maintenant protégés
+public class ProductsController : ControllerBase
+{
+    // ...
+
+    // Pour un contrôle plus fin, on peut autoriser l'accès anonyme à une action
+    [AllowAnonymous] 
+    [HttpGet]
+    public async Task&lt;...&gt; GetProducts() { ... }
+}
+</div></li></ol><ol class="list _decimal"></ol></section><p id="x7e5yf_106">Si vous essayez maintenant d'appeler un endpoint prot&eacute;g&eacute; sans jeton (ou avec un jeton invalide), vous recevrez une erreur <code class="code" id="x7e5yf_130">401 Unauthorized</code>.</p></section><section class="chapter"><h2 id="exercice-23-utiliser-les-claims-pour-l-autorisation" data-toc="exercice-23-utiliser-les-claims-pour-l-autorisation">Exercice 23 : Utiliser les claims pour l'autorisation</h2><p id="x7e5yf_131">Une fois l'utilisateur authentifi&eacute;, ASP.NET Core rend ses claims disponibles via l'objet <code class="code" id="x7e5yf_135">User</code>. Nous voulons restreindre la suppression de produits aux seuls administrateurs.</p><p id="x7e5yf_132"><span class="control" id="x7e5yf_136">Votre t&acirc;che :</span></p><ol class="list _decimal" id="x7e5yf_133" type="1"><li class="list__item" id="x7e5yf_137"><p id="x7e5yf_139">Ajoutez une politique d'autorisation dans la configuration de <code class="code" id="x7e5yf_140">Program.cs</code> qui requiert un claim <code class="code" id="x7e5yf_141">role</code> avec la valeur <code class="code" id="x7e5yf_142">admin</code>.</p></li><li class="list__item" id="x7e5yf_138"><p id="x7e5yf_143">Appliquez cette politique &agrave; l'endpoint <code class="code" id="x7e5yf_145">DELETE /api/products/{id}</code>.</p><ul class="list _bullet" id="x7e5yf_144"><li class="list__item" id="x7e5yf_146"><p id="x7e5yf_148"><span class="control" id="x7e5yf_150">Indice (configuration) :</span></p><div class="code-block" data-lang="csharp">
+builder.Services.AddAuthorization(options =&gt;
+{
+    options.AddPolicy(&quot;AdminOnly&quot;, policy =&gt; 
+        policy.RequireClaim(&quot;role&quot;, &quot;admin&quot;));
+});
+</div></li><li class="list__item" id="x7e5yf_147"><p id="x7e5yf_151"><span class="control" id="x7e5yf_152">Indice (utilisation) :</span> <code class="code" id="x7e5yf_153">[Authorize(Policy = &quot;AdminOnly&quot;)]</code></p></li></ul></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-23" data-toc="correction-exercice-23">Correction exercice 23</h3></div><div class="collapse__content"><ol class="list _decimal" id="x7e5yf_154" type="1"><li class="list__item" id="x7e5yf_155"><p id="x7e5yf_157"><span class="control" id="x7e5yf_159">Configuration dans <code class="code" id="x7e5yf_160">Program.cs</code> du <code class="code" id="x7e5yf_161">CatalogService</code></span> Ajoutez ce bloc apr&egrave;s la configuration de l'authentification.</p><div class="code-block" data-lang="csharp">
+// ...
+builder.Services.AddAuthentication(...);
+
+builder.Services.AddAuthorization(options =&gt;
+{
+    options.AddPolicy(&quot;AdminOnly&quot;, policy =&gt; 
+        policy.RequireClaim(&quot;role&quot;, &quot;admin&quot;));
+});
+// ...
+</div></li><li class="list__item" id="x7e5yf_156"><p id="x7e5yf_162"><span class="control" id="x7e5yf_165">Application de la politique sur le Controller</span></p><div class="code-block" data-lang="csharp">
+// src/CatalogService/Controllers/ProductsController.cs
+
+[ApiController]
+[Route(&quot;api/[controller]&quot;)]
+[Authorize]
+public class ProductsController : ControllerBase
+{
+    // ... (autres méthodes)
+
+    [HttpDelete(&quot;{id}&quot;)]
+    [Authorize(Policy = &quot;AdminOnly&quot;)] // &lt;-- Applique la politique
+    public async Task&lt;IActionResult&gt; DeleteProduct(int id)
+    {
+        // ... logique de suppression ...
+    }
+}
+</div><p id="x7e5yf_164">Maintenant, un utilisateur avec un jeton valide mais sans le claim <code class="code" id="x7e5yf_166">{&quot;role&quot;: &quot;admin&quot;}</code> recevra une erreur <code class="code" id="x7e5yf_167">403 Forbidden</code> s'il tente de supprimer un produit.</p></li></ol></div></div></section></section><section class="chapter"><h2 id="conclusion-de-ce-chapitre" data-toc="conclusion-de-ce-chapitre">Conclusion de ce chapitre</h2><p id="x7e5yf_168">Le JWT n'a plus de secrets pour vous. Vous comprenez sa structure, comment il garantit l'int&eacute;grit&eacute; des donn&eacute;es gr&acirc;ce &agrave; sa signature, et surtout, comment le valider dans une API ASP.NET Core pour impl&eacute;menter &agrave; la fois l'authentification et l'autorisation bas&eacute;e sur les claims.</p><p id="x7e5yf_169">Mettre en place la validation de JWT dans chaque microservice est une bonne chose, mais cela peut devenir r&eacute;p&eacute;titif. Ne pourrait-on pas centraliser cette validation ? C'est le r&ocirc;le de l'API Gateway, que nous allons d&eacute;couvrir dans le prochain chapitre.</p></section><div class="last-modified">04 septembre 2025</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="007-02-oauth-and-openid.html" class="navigation-links__prev">OAuth2 et OpenID Connect (OIDC)</a><a href="007-04-api-gateway.html" class="navigation-links__next">API Gateway pour la Centralisation de la S&eacute;curit&eacute;</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.js"></script></body></html>

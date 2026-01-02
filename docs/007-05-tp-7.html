@@ -1,0 +1,204 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-01-02T16:43:35.990838"><title>TP 7 : S&eacute;curisation avec JWT et API Gateway (YARP) | dotNET microservices</title><script type="application/json" id="virtual-toc-data">[{"id":"objectifs-du-tp","level":0,"title":"Objectifs du TP","anchor":"#objectifs-du-tp"},{"id":"pr-requis","level":0,"title":"Prérequis","anchor":"#pr-requis"},{"id":"tape-1-cr-er-un-mini-service-d-identit","level":0,"title":"Étape 1 : Créer un Mini Service d\u0027Identité","anchor":"#tape-1-cr-er-un-mini-service-d-identit"},{"id":"tape-2-configurer-l-api-gateway-yarp","level":0,"title":"Étape 2 : Configurer l\u0027API Gateway (YARP)","anchor":"#tape-2-configurer-l-api-gateway-yarp"},{"id":"tape-3-adapter-le-orderservice","level":0,"title":"Étape 3 : Adapter le OrderService","anchor":"#tape-3-adapter-le-orderservice"},{"id":"tape-4-tester-la-cha-ne-de-s-curit-compl-te","level":0,"title":"Étape 4 : Tester la Chaîne de Sécurité Complète","anchor":"#tape-4-tester-la-cha-ne-de-s-curit-compl-te"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="TP 7 : S&eacute;curisation avec JWT et API Gateway (YARP) | dotNET microservices"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="dotNET microservices Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/007-05-tp-7.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="TP 7 : S&eacute;curisation avec JWT et API Gateway (YARP) | dotNET microservices"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/007-05-tp-7.html#webpage",
+    "url": "writerside-documentation/007-05-tp-7.html",
+    "name": "TP 7 : S&eacute;curisation avec JWT et API Gateway (YARP) | dotNET microservices",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "dotNET microservices Help"
+}</script><!-- End Schema.org --></head><body data-id="007-05-TP-7" data-main-title="TP 7 : Sécurisation avec JWT et API Gateway (YARP)" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="007-00-secutity.md|Module 7 : Sécurité des Microservices"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>dotNET microservices  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="007-05-TP-7" id="007-05-TP-7.md">TP 7 : Sécurisation avec JWT et API Gateway (YARP)</h1><p id="-c5fuo8_3">Dans ce TP, nous allons mettre en &oelig;uvre une cha&icirc;ne de s&eacute;curit&eacute; compl&egrave;te pour notre application. Nous allons cr&eacute;er un mini-service d'identit&eacute; capable de g&eacute;n&eacute;rer des jetons JWT pour nos utilisateurs. Ensuite, nous mettrons en place une API Gateway avec YARP qui agira comme notre point de contr&ocirc;le central. Cette Gateway validera les jetons JWT et prot&eacute;gera notre <code class="code" id="-c5fuo8_10">OrderService</code>. Enfin, nous configurerons le <code class="code" id="-c5fuo8_11">OrderService</code> pour qu'il utilise les informations (claims) transmises par la Gateway pour effectuer des v&eacute;rifications d'autorisation.</p><section class="chapter"><h2 id="objectifs-du-tp" data-toc="objectifs-du-tp">Objectifs du TP</h2><ul class="list _bullet" id="-c5fuo8_12"><li class="list__item" id="-c5fuo8_13"><p id="-c5fuo8_18">Cr&eacute;er un service d'identit&eacute; minimaliste pour g&eacute;n&eacute;rer des jetons JWT de test.</p></li><li class="list__item" id="-c5fuo8_14"><p id="-c5fuo8_19">Configurer une API Gateway avec YARP pour router les requ&ecirc;tes vers <code class="code" id="-c5fuo8_20">CatalogService</code> et <code class="code" id="-c5fuo8_21">OrderService</code>.</p></li><li class="list__item" id="-c5fuo8_15"><p id="-c5fuo8_22">Impl&eacute;menter la validation des jetons JWT au niveau de l'API Gateway.</p></li><li class="list__item" id="-c5fuo8_16"><p id="-c5fuo8_23">S&eacute;curiser la route menant au <code class="code" id="-c5fuo8_24">OrderService</code> via la configuration de YARP.</p></li><li class="list__item" id="-c5fuo8_17"><p id="-c5fuo8_25">Modifier le <code class="code" id="-c5fuo8_26">OrderService</code> pour qu'il soit conscient des claims de l'utilisateur et puisse prendre des d&eacute;cisions d'autorisation bas&eacute;es sur ces claims.</p></li></ul></section><section class="chapter"><h2 id="pr-requis" data-toc="pr-requis">Pr&eacute;requis</h2><ul class="list _bullet" id="-c5fuo8_27"><li class="list__item" id="-c5fuo8_29"><p id="-c5fuo8_31">La solution avec <code class="code" id="-c5fuo8_32">CatalogService</code>, <code class="code" id="-c5fuo8_33">OrderService</code> et <code class="code" id="-c5fuo8_34">ApiGateway</code> fonctionnels (m&ecirc;me vides).</p></li><li class="list__item" id="-c5fuo8_30"><p id="-c5fuo8_35">Postman ou un outil similaire pour g&eacute;n&eacute;rer les requ&ecirc;tes et manipuler les en-t&ecirc;tes HTTP.</p></li></ul></section><section class="chapter"><h2 id="tape-1-cr-er-un-mini-service-d-identit" data-toc="tape-1-cr-er-un-mini-service-d-identit">&Eacute;tape 1 : Cr&eacute;er un Mini Service d'Identit&eacute;</h2><p id="-c5fuo8_36">Pour tester notre flux, nous avons besoin de g&eacute;n&eacute;rer des JWT valides. Au lieu de mettre en place un serveur d'identit&eacute; complet comme Duende IdentityServer, nous allons cr&eacute;er un simple endpoint qui nous fournira des jetons &agrave; la demande.</p><section class="procedure-steps"><h3 id="-c5fuo8_37" data-toc="-c5fuo8_37">Mise en place du service de jetons</h3><ol class="list _decimal" id="-c5fuo8_39" type="1"><li class="list__item" id="-c5fuo8_40"><p id="-c5fuo8_44"><span class="control" id="-c5fuo8_47">Cr&eacute;ez un nouveau projet d'API</span></p><div class="code-block" data-lang="bash">
+# Dans le dossier src
+dotnet new webapi -n IdentityService
+dotnet sln add src/IdentityService/IdentityService.csproj
+</div><p id="-c5fuo8_46">Configurez-le pour &eacute;couter sur le port <code class="code" id="-c5fuo8_48">5004</code> (<code class="code" id="-c5fuo8_49">launchSettings.json</code>).</p></li><li class="list__item" id="-c5fuo8_41"><p id="-c5fuo8_50"><span class="control" id="-c5fuo8_52">Installez les paquets NuGet n&eacute;cessaires</span></p><div class="code-block" data-lang="bash">
+dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer 
+# Le paquet JwtBearer contient tout ce dont nous avons besoin pour créer des jetons
+</div></li><li class="list__item" id="-c5fuo8_42"><p id="-c5fuo8_53"><span class="control" id="-c5fuo8_55">Cr&eacute;ez un <code class="code" id="-c5fuo8_56">TokenController</code></span> Ce controller aura un seul endpoint pour g&eacute;n&eacute;rer des jetons.</p><div class="code-block" data-lang="csharp">
+// src/IdentityService/Controllers/TokenController.cs
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+
+[ApiController]
+[Route(&quot;api/[controller]&quot;)]
+public class TokenController : ControllerBase
+{
+    private readonly IConfiguration _configuration;
+
+    public TokenController(IConfiguration configuration)
+    {
+        _configuration = configuration;
+    }
+
+    // POST api/token
+    [HttpPost]
+    public IActionResult GenerateToken([FromBody] UserLogin model)
+    {
+        // Dans une vraie application, vous vérifieriez le login/mdp ici
+        // Pour ce TP, nous allons faire confiance au modèle reçu
+
+        var claims = new List&lt;Claim&gt;
+        {
+            new(JwtRegisteredClaimNames.Sub, model.UserId.ToString()),
+            new(JwtRegisteredClaimNames.Name, model.Username),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+        };
+
+        // Ajoute les rôles comme des claims
+        foreach (var role in model.Roles)
+        {
+            claims.Add(new Claim(ClaimTypes.Role, role));
+        }
+
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration[&quot;Jwt:Key&quot;]!));
+        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+        var expires = DateTime.UtcNow.AddHours(1);
+
+        var token = new JwtSecurityToken(
+            issuer: &quot;IdentityService&quot;,
+            audience: &quot;Microservices&quot;,
+            claims: claims,
+            expires: expires,
+            signingCredentials: creds
+        );
+
+        return Ok(new { token = new JwtSecurityTokenHandler().WriteToken(token) });
+    }
+}
+
+public record UserLogin(Guid UserId, string Username, string[] Roles);
+</div></li><li class="list__item" id="-c5fuo8_43"><p id="-c5fuo8_57"><span class="control" id="-c5fuo8_59">Ajoutez la cl&eacute; secr&egrave;te dans <code class="code" id="-c5fuo8_61">appsettings.json</code></span> Cette cl&eacute; doit &ecirc;tre <span class="control" id="-c5fuo8_60">exactement la m&ecirc;me</span> que celle que nous utiliserons dans notre API Gateway.</p><div class="code-block" data-lang="json">
+{
+  &quot;Jwt&quot;: {
+    &quot;Key&quot;: &quot;CeciEstUnSecretPartageEntreLIdentiteEtLaGatewayTresLong&quot;
+  }
+  // ...
+}
+</div></li></ol><ol class="list _decimal"></ol></section></section><section class="chapter"><h2 id="tape-2-configurer-l-api-gateway-yarp" data-toc="tape-2-configurer-l-api-gateway-yarp">&Eacute;tape 2 : Configurer l'API Gateway (YARP)</h2><p id="-c5fuo8_62">Nous allons maintenant configurer notre Gateway pour qu'elle valide les jetons et prot&egrave;ge la route vers <code class="code" id="-c5fuo8_65">OrderService</code>.</p><section class="procedure-steps"><h3 id="-c5fuo8_63" data-toc="-c5fuo8_63">Sécurisation via la Gateway</h3><ol class="list _decimal" id="-c5fuo8_66" type="1"><li class="list__item" id="-c5fuo8_67"><p id="-c5fuo8_71"><span class="control" id="-c5fuo8_72">Configurez <code class="code" id="-c5fuo8_74">ApiGateway</code> pour &eacute;couter sur un port unique</span>, par exemple <code class="code" id="-c5fuo8_73">5000</code>.</p></li><li class="list__item" id="-c5fuo8_68"><p id="-c5fuo8_75"><span class="control" id="-c5fuo8_77">Installez le paquet d'authentification</span></p><div class="code-block" data-lang="bash">
+dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer
+</div></li><li class="list__item" id="-c5fuo8_69"><p id="-c5fuo8_78"><span class="control" id="-c5fuo8_81">Mettez &agrave; jour <code class="code" id="-c5fuo8_82">appsettings.json</code> dans <code class="code" id="-c5fuo8_83">ApiGateway</code></span></p><ul class="list _bullet" id="-c5fuo8_79"><li class="list__item" id="-c5fuo8_84"><p id="-c5fuo8_86">Ajoutez la <span class="control" id="-c5fuo8_87">m&ecirc;me cl&eacute; JWT</span> que dans <code class="code" id="-c5fuo8_88">IdentityService</code>.</p></li><li class="list__item" id="-c5fuo8_85"><p id="-c5fuo8_89">Mettez &agrave; jour la configuration de YARP pour prot&eacute;ger la route des commandes.</p></li></ul><div class="code-block" data-lang="json">
+{
+  &quot;Jwt&quot;: {
+    &quot;Key&quot;: &quot;CeciEstUnSecretPartageEntreLIdentiteEtLaGatewayTresLong&quot;
+  },
+  &quot;ReverseProxy&quot;: {
+    &quot;Routes&quot;: {
+      &quot;catalog-route&quot;: {
+        &quot;ClusterId&quot;: &quot;catalog-cluster&quot;,
+        &quot;Match&quot;: { &quot;Path&quot;: &quot;/catalog/{**catch-all}&quot; },
+        &quot;Transforms&quot;: [{ &quot;PathPattern&quot;: &quot;/api/{**catch-all}&quot; }]
+      },
+      &quot;orders-route&quot;: {
+        &quot;ClusterId&quot;: &quot;orders-cluster&quot;,
+        &quot;AuthorizationPolicy&quot;: &quot;AuthenticatedUser&quot;, // &lt;-- Nom de notre politique
+        &quot;Match&quot;: { &quot;Path&quot;: &quot;/orders/{**catch-all}&quot; },
+        &quot;Transforms&quot;: [{ &quot;PathPattern&quot;: &quot;/api/{**catch-all}&quot; }]
+      }
+    },
+    &quot;Clusters&quot;: { ... } // Adresses de CatalogService (5001) et OrderService (5002)
+  }
+}
+</div></li><li class="list__item" id="-c5fuo8_70"><p id="-c5fuo8_90"><span class="control" id="-c5fuo8_92">Mettez &agrave; jour <code class="code" id="-c5fuo8_93">Program.cs</code> dans <code class="code" id="-c5fuo8_94">ApiGateway</code></span> Ajoutez la logique de validation JWT et la politique d'autorisation.</p><div class="code-block" data-lang="csharp">
+// src/ApiGateway/Program.cs
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddReverseProxy()
+    .LoadFromConfig(builder.Configuration.GetSection(&quot;ReverseProxy&quot;));
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =&gt; { /* ... configuration TokenValidationParameters ... */ });
+
+// Crée une politique qui exige simplement que l'utilisateur soit authentifié
+builder.Services.AddAuthorization(options =&gt;
+{
+    options.AddPolicy(&quot;AuthenticatedUser&quot;, policy =&gt; policy.RequireAuthenticatedUser());
+});
+
+var app = builder.Build();
+
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapReverseProxy();
+
+app.Run();
+</div></li></ol><ol class="list _decimal"></ol></section></section><section class="chapter"><h2 id="tape-3-adapter-le-orderservice" data-toc="tape-3-adapter-le-orderservice">&Eacute;tape 3 : Adapter le <code class="code" id="-c5fuo8_99">OrderService</code></h2><p id="-c5fuo8_96">Le <code class="code" id="-c5fuo8_100">OrderService</code> n'a plus besoin de valider les jetons, mais il doit pouvoir utiliser les claims. La Gateway peut transmettre les claims de mani&egrave;re s&eacute;curis&eacute;e via des en-t&ecirc;tes HTTP.</p><section class="procedure-steps"><h3 id="-c5fuo8_97" data-toc="-c5fuo8_97">Utilisation des claims dans le service aval</h3><p>YARP ne transmet pas les claims par d&eacute;faut. Pour notre TP, nous allons simplifier et assumer que le `OrderService` op&egrave;re dans un r&eacute;seau de confiance o&ugrave; il n'a pas besoin de re-valider le jeton, mais o&ugrave; il a besoin de l'**identit&eacute; de l'utilisateur**. </p><ol class="list _decimal" id="-c5fuo8_101" type="1"><li class="list__item" id="-c5fuo8_102"><p id="-c5fuo8_104"><span class="control" id="-c5fuo8_107">Modifier le <code class="code" id="-c5fuo8_109">OrdersController</code> pour extraire l'identit&eacute;</span> Lorsqu'un utilisateur est authentifi&eacute;, ASP.NET Core remplit l'objet <code class="code" id="-c5fuo8_108">HttpContext.User</code>. Cet objet contient tous les claims du jeton.</p><div class="code-block" data-lang="csharp">
+// src/OrderService/Controllers/OrdersController.cs
+using System.Security.Claims;
+
+[ApiController]
+[Route(&quot;api/[controller]&quot;)]
+// [Authorize] // Plus nécessaire ici si la Gateway gère l'auth !
+public class OrdersController : ControllerBase
+{
+    [HttpPost]
+    public IActionResult CreateOrder(CreateOrderRequest request)
+    {
+        // Extrait l'identifiant de l'utilisateur depuis les claims
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+        // ou User.FindFirst(JwtRegisteredClaimNames.Sub);
+
+        if (userIdClaim == null)
+        {
+            // Ne devrait pas arriver si la Gateway est bien configurée
+            return Unauthorized(&quot;Impossible d'identifier l'utilisateur.&quot;);
+        }
+
+        var userId = Guid.Parse(userIdClaim.Value);
+
+        // On peut maintenant vérifier que le CustomerId de la commande
+        // correspond bien à l'utilisateur qui fait la requête.
+        if (request.CustomerId != userId)
+        {
+            _logger.LogWarning(&quot;Tentative de fraude ! L'utilisateur {TokenUserId} essaie de créer une commande pour le client {RequestCustomerId}&quot;, userId, request.CustomerId);
+            return Forbid(&quot;Vous ne pouvez créer des commandes que pour vous-même.&quot;);
+        }
+
+        // ... reste de la logique ...
+
+        _logger.LogInformation(&quot;Commande créée par l'utilisateur {UserId}&quot;, userId);
+        return Ok(new { OrderId = Guid.NewGuid() });
+    }
+}
+</div><aside class="prompt" data-type="tip" data-title="" id="-c5fuo8_106"><p>Pour que cette magie fonctionne, l'ApiGateway doit propager l'identit&eacute;. La solution la plus simple est de laisser la Gateway transmettre l'en-t&ecirc;te `Authorization` original au service aval, qui peut alors le parser. C'est le comportement par d&eacute;faut de YARP.</p></aside></li><li class="list__item" id="-c5fuo8_103"><p id="-c5fuo8_110"><span class="control" id="-c5fuo8_112">Re-configurer <code class="code" id="-c5fuo8_115">OrderService</code> pour lire le jeton</span>: Pour que <code class="code" id="-c5fuo8_113">User.FindFirst</code> fonctionne, le <code class="code" id="-c5fuo8_114">OrderService</code> a besoin du middleware d'authentification, m&ecirc;me s'il ne valide pas la signature.</p><div class="code-block" data-lang="csharp">
+// Program.cs de OrderService
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =&gt;
+    {
+        // ON NE VALIDE PAS LE JETON ICI, on fait confiance à la Gateway
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateAudience = false,
+            ValidateIssuer = false,
+            ValidateLifetime = false,
+            ValidateIssuerSigningKey = false,
+            // On a juste besoin de la signature pour le décoder
+            SignatureValidator = (token, parameters) =&gt; new JwtSecurityToken(token)
+        };
+    });
+
+app.UseAuthentication();
+app.UseAuthorization();
+</div></li></ol><ol class="list _decimal"></ol></section></section><section class="chapter"><h2 id="tape-4-tester-la-cha-ne-de-s-curit-compl-te" data-toc="tape-4-tester-la-cha-ne-de-s-curit-compl-te">&Eacute;tape 4 : Tester la Cha&icirc;ne de S&eacute;curit&eacute; Compl&egrave;te</h2><ol class="list _decimal" id="-c5fuo8_116" type="1"><li class="list__item" id="-c5fuo8_119"><p id="-c5fuo8_125"><span class="control" id="-c5fuo8_126">Lancez tous les services :</span> <code class="code" id="-c5fuo8_127">IdentityService</code> (5004), <code class="code" id="-c5fuo8_128">ApiGateway</code> (5000), <code class="code" id="-c5fuo8_129">CatalogService</code> (5001), <code class="code" id="-c5fuo8_130">OrderService</code> (5002).</p></li><li class="list__item" id="-c5fuo8_120"><p id="-c5fuo8_131"><span class="control" id="-c5fuo8_133">Obtenez un jeton JWT :</span></p><ul class="list _bullet" id="-c5fuo8_132"><li class="list__item" id="-c5fuo8_134"><p id="-c5fuo8_137">Avec Postman, faites un <code class="code" id="-c5fuo8_138">POST</code> &agrave; <code class="code" id="-c5fuo8_139">http://localhost:5004/api/token</code>.</p></li><li class="list__item" id="-c5fuo8_135"><p id="-c5fuo8_140">Corps de la requ&ecirc;te :</p><div class="code-block" data-lang="json">
+{
+  &quot;userId&quot;: &quot;d2a3e8f4-7b1c-4d9e-a8f2-3c5d6b7e8a9f&quot;,
+  &quot;username&quot;: &quot;alice&quot;,
+  &quot;roles&quot;: [&quot;customer&quot;]
+}
+</div></li><li class="list__item" id="-c5fuo8_136"><p id="-c5fuo8_142">Copiez le jeton re&ccedil;u dans la r&eacute;ponse.</p></li></ul></li><li class="list__item" id="-c5fuo8_121"><p id="-c5fuo8_143"><span class="control" id="-c5fuo8_145">Testez l'acc&egrave;s public via la Gateway :</span></p><ul class="list _bullet" id="-c5fuo8_144"><li class="list__item" id="-c5fuo8_146"><p id="-c5fuo8_148">Faites un <code class="code" id="-c5fuo8_149">GET</code> &agrave; <code class="code" id="-c5fuo8_150">http://localhost:5000/catalog/products</code> <span class="control" id="-c5fuo8_151">sans aucun en-t&ecirc;te d'authentification</span>.</p></li><li class="list__item" id="-c5fuo8_147"><p id="-c5fuo8_152">La requ&ecirc;te doit r&eacute;ussir.</p></li></ul></li><li class="list__item" id="-c5fuo8_122"><p id="-c5fuo8_153"><span class="control" id="-c5fuo8_155">Testez l'acc&egrave;s prot&eacute;g&eacute; sans jeton :</span></p><ul class="list _bullet" id="-c5fuo8_154"><li class="list__item" id="-c5fuo8_156"><p id="-c5fuo8_158">Faites un <code class="code" id="-c5fuo8_159">POST</code> &agrave; <code class="code" id="-c5fuo8_160">http://localhost:5000/orders/orders</code> <span class="control" id="-c5fuo8_161">sans jeton</span>.</p></li><li class="list__item" id="-c5fuo8_157"><p id="-c5fuo8_162">Vous devez recevoir une erreur <code class="code" id="-c5fuo8_163">401 Unauthorized</code> de la part de l' <span class="control" id="-c5fuo8_164">API Gateway</span>.</p></li></ul></li><li class="list__item" id="-c5fuo8_123"><p id="-c5fuo8_165"><span class="control" id="-c5fuo8_167">Testez l'acc&egrave;s prot&eacute;g&eacute; avec jeton :</span></p><ul class="list _bullet" id="-c5fuo8_166"><li class="list__item" id="-c5fuo8_168"><p id="-c5fuo8_172">Refaites le <code class="code" id="-c5fuo8_173">POST</code> &agrave; <code class="code" id="-c5fuo8_174">http://localhost:5000/orders/orders</code>.</p></li><li class="list__item" id="-c5fuo8_169"><p id="-c5fuo8_175">Allez dans l'onglet &quot;Authorization&quot;, s&eacute;lectionnez &quot;Bearer Token&quot;, et collez le jeton obtenu.</p></li><li class="list__item" id="-c5fuo8_170"><p id="-c5fuo8_176">Dans le corps de la requ&ecirc;te, utilisez le <span class="control" id="-c5fuo8_178">bon <code class="code" id="-c5fuo8_179">customerId</code></span>:</p><div class="code-block" data-lang="json">
+{ &quot;customerId&quot;: &quot;d2a3e8f4-7b1c-4d9e-a8f2-3c5d6b7e8a9f&quot;, &quot;items&quot;: [...] }
+</div></li><li class="list__item" id="-c5fuo8_171"><p id="-c5fuo8_180">La requ&ecirc;te doit maintenant r&eacute;ussir.</p></li></ul></li><li class="list__item" id="-c5fuo8_124"><p id="-c5fuo8_181"><span class="control" id="-c5fuo8_183">Testez la politique d'autorisation :</span></p><ul class="list _bullet" id="-c5fuo8_182"><li class="list__item" id="-c5fuo8_184"><p id="-c5fuo8_186">Dans le corps de la requ&ecirc;te, essayez de cr&eacute;er une commande pour un <span class="control" id="-c5fuo8_188">autre <code class="code" id="-c5fuo8_189">customerId</code></span>:</p><div class="code-block" data-lang="json">
+{ &quot;customerId&quot;: &quot;11111111-1111-1111-1111-111111111111&quot;, &quot;items&quot;: [...] }
+</div></li><li class="list__item" id="-c5fuo8_185"><p id="-c5fuo8_190">Vous devez recevoir une erreur <code class="code" id="-c5fuo8_191">403 Forbidden</code> de la part du <span class="control" id="-c5fuo8_192">OrderService</span>.</p></li></ul></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-du-tp-7" data-toc="correction-du-tp-7">Correction du TP 7</h3></div><div class="collapse__content"><p id="-c5fuo8_193">Le code final des diff&eacute;rents services doit correspondre aux extraits fournis dans les &eacute;tapes du TP.</p><p id="-c5fuo8_194"><span class="control" id="-c5fuo8_199">Crit&egrave;res de r&eacute;ussite :</span></p><ul class="list _bullet" id="-c5fuo8_195"><li class="list__item" id="-c5fuo8_200"><p id="-c5fuo8_205">L' <code class="code" id="-c5fuo8_206">IdentityService</code> g&eacute;n&egrave;re des JWT valides.</p></li><li class="list__item" id="-c5fuo8_201"><p id="-c5fuo8_207">L' <code class="code" id="-c5fuo8_208">ApiGateway</code> route correctement les requ&ecirc;tes.</p></li><li class="list__item" id="-c5fuo8_202"><p id="-c5fuo8_209">L' <code class="code" id="-c5fuo8_210">ApiGateway</code> bloque les appels non authentifi&eacute;s vers <code class="code" id="-c5fuo8_211">/orders</code> avec un <code class="code" id="-c5fuo8_212">401</code>.</p></li><li class="list__item" id="-c5fuo8_203"><p id="-c5fuo8_213">Un appel authentifi&eacute; via la Gateway vers <code class="code" id="-c5fuo8_214">/orders</code> r&eacute;ussit.</p></li><li class="list__item" id="-c5fuo8_204"><p id="-c5fuo8_215">Le <code class="code" id="-c5fuo8_216">OrderService</code> re&ccedil;oit bien les informations de l'utilisateur et peut appliquer une logique d'autorisation, en retournant un <code class="code" id="-c5fuo8_217">403</code> en cas de non-concordance des IDs.</p></li></ul><p id="-c5fuo8_196"><span class="control" id="-c5fuo8_218">Diagramme de Flux du TP</span></p><style>.theme-dark .plantuml > svg {filter: hue-rotate(180deg) invert(0.9);}div.plantuml {overflow-x: auto;}</style><div class="plantuml"><?xml version="1.0" encoding="us-ascii" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="619px" preserveAspectRatio="none" style="width:678px;height:619px;background:#FFFFFF;" version="1.1" viewBox="0 0 678 619" width="678px" zoomAndPan="magnify"><defs/><g><rect fill="#FFFFFF" height="333.7266" style="stroke:#181818;stroke-width:1.0;" width="10" x="286" y="186.7305"/><rect fill="#FFFFFF" height="144.5527" style="stroke:#181818;stroke-width:1.0;" width="10" x="499" y="346.5938"/><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="23" x2="23" y1="81.4883" y2="538.457"/><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="177" x2="177" y1="81.4883" y2="538.457"/><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="291" x2="291" y1="81.4883" y2="538.457"/><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="504" x2="504" y1="81.4883" y2="538.457"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="31" x="5" y="78.5352">User</text><ellipse cx="23.5" cy="13.5" fill="#E3E3E3" rx="8" ry="8" style="stroke:#181818;stroke-width:0.5;"/><path d="M23.5,21.5 L23.5,48.5 M10.5,29.5 L36.5,29.5 M23.5,48.5 L10.5,63.5 M23.5,48.5 L36.5,63.5 " fill="none" style="stroke:#181818;stroke-width:0.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="31" x="5" y="550.9922">User</text><ellipse cx="23.5" cy="562.4453" fill="#E3E3E3" rx="8" ry="8" style="stroke:#181818;stroke-width:0.5;"/><path d="M23.5,570.4453 L23.5,597.4453 M10.5,578.4453 L36.5,578.4453 M23.5,597.4453 L10.5,612.4453 M23.5,597.4453 L36.5,612.4453 " fill="none" style="stroke:#181818;stroke-width:0.5;"/><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="113" x="121" y="50"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="99" x="128" y="70.5352">IdentityService</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="113" x="121" y="537.457"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="99" x="128" y="557.9922">IdentityService</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="94" x="244" y="50"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="80" x="251" y="70.5352">ApiGateway</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="94" x="244" y="537.457"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="80" x="251" y="557.9922">ApiGateway</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="102" x="453" y="50"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="88" x="460" y="70.5352">OrderService</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="102" x="453" y="537.457"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="88" x="460" y="557.9922">OrderService</text><rect fill="#FFFFFF" height="333.7266" style="stroke:#181818;stroke-width:1.0;" width="10" x="286" y="186.7305"/><rect fill="#FFFFFF" height="144.5527" style="stroke:#181818;stroke-width:1.0;" width="10" x="499" y="346.5938"/><polygon fill="#181818" points="165.5,108.7988,175.5,112.7988,165.5,116.7988,169.5,112.7988" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;" x1="23.5" x2="171.5" y1="112.7988" y2="112.7988"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="130" x="30.5" y="108.0566">1. Demande de jeton</text><polygon fill="#181818" points="34.5,138.1094,24.5,142.1094,34.5,146.1094,30.5,142.1094" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;stroke-dasharray:2.0,2.0;" x1="28.5" x2="176.5" y1="142.1094" y2="142.1094"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="75" x="40.5" y="137.3672">2. Jeton JWT</text><polygon fill="#181818" points="274,182.7305,284,186.7305,274,190.7305,278,186.7305" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;" x1="23.5" x2="280" y1="186.7305" y2="186.7305"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="146" x="30.5" y="166.6777">3. POST /orders/orders</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="72" x="30.5" y="181.9883">(avec Jeton)</text><line style="stroke:#181818;stroke-width:1.0;" x1="296" x2="338" y1="231.3516" y2="231.3516"/><line style="stroke:#181818;stroke-width:1.0;" x1="338" x2="338" y1="231.3516" y2="244.3516"/><line style="stroke:#181818;stroke-width:1.0;" x1="297" x2="338" y1="244.3516" y2="244.3516"/><polygon fill="#181818" points="307,240.3516,297,244.3516,307,248.3516,303,244.3516" style="stroke:#181818;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="105" x="303" y="211.2988">4. Valide le Jeton</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="132" x="303" y="226.6094">(Authentification OK)</text><line style="stroke:#181818;stroke-width:1.0;" x1="296" x2="338" y1="288.9727" y2="288.9727"/><line style="stroke:#181818;stroke-width:1.0;" x1="338" x2="338" y1="288.9727" y2="301.9727"/><line style="stroke:#181818;stroke-width:1.0;" x1="297" x2="338" y1="301.9727" y2="301.9727"/><polygon fill="#181818" points="307,297.9727,297,301.9727,307,305.9727,303,301.9727" style="stroke:#181818;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="147" x="303" y="268.9199">5. Applique la politique</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="108" x="303" y="284.2305">(Autorisation OK)</text><polygon fill="#181818" points="487,342.5938,497,346.5938,487,350.5938,491,346.5938" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;" x1="296" x2="493" y1="346.5938" y2="346.5938"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="141" x="303" y="326.541">6. Transmet la requ&#234;te</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="184" x="303" y="341.8516">(avec l'en-t&#234;te Authorization)</text><line style="stroke:#181818;stroke-width:1.0;" x1="509" x2="551" y1="375.9043" y2="375.9043"/><line style="stroke:#181818;stroke-width:1.0;" x1="551" x2="551" y1="375.9043" y2="388.9043"/><line style="stroke:#181818;stroke-width:1.0;" x1="510" x2="551" y1="388.9043" y2="388.9043"/><polygon fill="#181818" points="520,384.9043,510,388.9043,520,392.9043,516,388.9043" style="stroke:#181818;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="155" x="516" y="371.1621">7. Lit les claims du jeton</text><line style="stroke:#181818;stroke-width:1.0;" x1="509" x2="551" y1="448.8359" y2="448.8359"/><line style="stroke:#181818;stroke-width:1.0;" x1="551" x2="551" y1="448.8359" y2="461.8359"/><line style="stroke:#181818;stroke-width:1.0;" x1="510" x2="551" y1="461.8359" y2="461.8359"/><polygon fill="#181818" points="520,457.8359,510,461.8359,520,465.8359,516,461.8359" style="stroke:#181818;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="83" x="516" y="413.4727">8. V&#233;rifie que</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="141" x="516" y="428.7832">UserId == CustomerId</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="152" x="516" y="444.0938">(Autorisation m&#233;tier OK)</text><polygon fill="#181818" points="307,487.1465,297,491.1465,307,495.1465,303,491.1465" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;stroke-dasharray:2.0,2.0;" x1="301" x2="503" y1="491.1465" y2="491.1465"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="119" x="313" y="486.4043">9. R&#233;ponse 200 OK</text><polygon fill="#181818" points="34.5,516.457,24.5,520.457,34.5,524.457,30.5,520.457" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;stroke-dasharray:2.0,2.0;" x1="28.5" x2="290" y1="520.457" y2="520.457"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="127" x="40.5" y="515.7148">10. R&#233;ponse 200 OK</text><!--SRC=[VLBBJiCm4BpdArQzG0yDRNbNAb95fQW5AOWKSk5Y9OkwaDYfxHJ17vNVo8-nJberxG79acNlpEpCskQJP26qo25NKYLBhN84gqlqF95OfU75eFOOOIcXGaWBdLcAqfBzZb2lAS4E20EpQNG8cXGK28jVuhkk1_5XETGfwhP067cUQmMzEoS68nZuCCLSo1I1rmTQ9JrNwJ6YHevWwCFStSCyNkpfGSobSn-UmcW1PyfrCjljJPwADIODg-iIqffTEdlCsd4lV7WL6N7N31ieyoQbNRhSxvG8IzmpVEYsIPS-J8eYerN9D065oiYwGqDLcimnBNGfhtnOQ25DZjRHDAxAwjVYpcXsWh9dtGqu0oppKykqlFFaM6cdT-t38x4K6aWoGRc1jDmEhuMwuOJLHdCOXDgZczqiXV4OxajZ-G_mwTXvNcqiyOXTWh1vXphvhG_FrQPGqY0C-tskUocsxRcu-qSRzF_51_4V]--></g></svg></div><p id="-c5fuo8_198">F&eacute;licitations ! Vous avez mis en place une architecture de s&eacute;curit&eacute; r&eacute;aliste et robuste, en s&eacute;parant les responsabilit&eacute;s et en centralisant le contr&ocirc;le d'acc&egrave;s. C'est une comp&eacute;tence essentielle pour construire des syst&egrave;mes microservices pr&ecirc;ts pour la production.</p></div></div></section></section><div class="last-modified">04 septembre 2025</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="007-04-api-gateway.html" class="navigation-links__prev">API Gateway pour la Centralisation de la S&eacute;curit&eacute;</a><a href="007-06-conclusion.html" class="navigation-links__next">Module 7 : Conclusion</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.22.0-b776/app.js"></script></body></html>
